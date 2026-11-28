@@ -17,7 +17,7 @@
     "b": "Run with Finn"
   },
   "hero": "babysitter",
-  "note_title": "Rule 5 (back side)",
+  "note_title": "Rule 5",
   "voices": {
     "narrator": {
       "voice": "en-US-AndrewMultilingualNeural",
@@ -84,7 +84,9 @@
       "action": "lr_couch",
       "shot": "closeup",
       "note": [
-        "If it learns Finn's name, it can take his place. NEVER say his name out loud."
+        "If it learns Finn's name,",
+        "it can take his place.",
+        "NEVER say his name out loud."
       ]
     },
     {
@@ -92,8 +94,8 @@
       "mood": "indoor_lr",
       "partner": "finn",
       "narration": "I had said his name all night. Finn, bedtime. Finn, sit down. Finn, stay with me.",
-      "action": "lr_hold",
-      "shot": "medium"
+      "action": "lr_couch",
+      "shot": "closeup"
     },
     {
       "setting": "livingroom",
@@ -159,7 +161,7 @@
       "mood": "indoor_lr",
       "partner": "finn",
       "narration": "Finn squeezed my hand. Then he whispered something I will never forget.",
-      "action": "lr_hold",
+      "action": "lr_couch",
       "shot": "closeup"
     },
     {

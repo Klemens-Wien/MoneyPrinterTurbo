@@ -260,7 +260,7 @@ def normalize_scene(raw: dict) -> Scene:
         pov_of=str(raw.get("pov_of") or "").strip()[:16],
         parent=str(raw.get("parent") or "").strip()[:16],
         hero_as=str(raw.get("hero_as") or "").strip()[:16],
-        note=[str(x)[:60] for x in raw.get("note", [])][:7],
+        note=[str(x)[:120] for x in raw.get("note", [])][:7],
         wyr=dict(raw.get("wyr") or {}),
         doors=dict(raw.get("doors") or {}),
         countdown=int(raw.get("countdown") or 0),
