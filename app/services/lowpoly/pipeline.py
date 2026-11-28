@@ -260,6 +260,8 @@ def generate(opts: Options) -> dict:
         for i in range(frames):
             t = i / opts.fps
             cam, mood, draws, flash, extent, extras = director.frame(t)
+            if board.look == "outline":
+                mood = dataclasses.replace(mood, outline=1.0)
             frame = renderer.render(cam, mood, draws, t, flash=flash, shadow_extent=extent, extras=extras)
             word, cursor = cap.active_word(timed, t, cursor)
             frame = labels.composite(frame, extras.get("labels", []), getattr(renderer, "last_vp", None), cam.eye)

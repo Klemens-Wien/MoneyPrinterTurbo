@@ -69,7 +69,7 @@
   "scenes": [
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "Part two. You said: hide with Finn. So we hid behind the couch. That's when I flipped the rules paper over.",
       "action": "lr_couch",
@@ -78,7 +78,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "On the back, in shaky handwriting, there was a fifth rule.",
       "action": "lr_couch",
@@ -89,7 +89,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "I had said his name all night. Finn, bedtime. Finn, sit down. Finn, stay with me.",
       "action": "lr_hold",
@@ -97,7 +97,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "Upstairs, something laughed. In *Finn's* voice.",
       "action": "lr_upstairs",
@@ -108,7 +108,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "Then the knocking at the door turned into scratching. Slow. Low. Right next to the lock.",
       "action": "lr_knock",
@@ -116,7 +116,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "My phone lit up.",
       "action": "lr_phone",
@@ -138,7 +138,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "The lights went out. Only the TV was still on. And on the stairs, it was standing *closer* now.",
       "action": "lr_upstairs",
@@ -146,7 +146,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "I know his name now. Give him to me, and I'll leave you alone.",
       "action": "lr_upstairs",
@@ -156,7 +156,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "Finn squeezed my hand. Then he whispered something I will never forget.",
       "action": "lr_hold",
@@ -164,7 +164,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "That's not even my real name.",
       "action": "lr_couch",
@@ -173,7 +173,7 @@
     },
     {
       "setting": "livingroom",
-      "mood": "neon_lr",
+      "mood": "indoor_lr",
       "partner": "finn",
       "narration": "So who have I been babysitting all night? And who is it looking for? Give it the name, or run with him? Tell me.",
       "action": "lr_knock",

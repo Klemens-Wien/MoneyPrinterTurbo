@@ -34,6 +34,7 @@ class Mood:
     window_glow: float = 0.0
     snow: float = 0.0
     neon: float = 0.0  # neon look: bloom around bright edges, violet grade and film grain
+    outline: float = 0.0  # crisp outlines around every block edge (no colour change) + fine grain
 
     def sun_direction(self) -> np.ndarray:
         el, az = math.radians(self.sun_elevation), math.radians(self.sun_azimuth)

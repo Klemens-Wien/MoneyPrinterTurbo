@@ -1,12 +1,8 @@
 # Requested look for all future lowpoly videos (user, 2026-11-28)
 
-Reference: a phone screenshot of a dark bedroom scene ("BRO, HOP ON PS5 WITH ME!").
+The user wants the *outlines* ("Umrandungen") from their reference screenshot, NOT the neon colours:
 
-- Dark scenes in deep blue / violet tones, lit mainly by coloured light sources.
-- **Neon outlines**: glowing edge strips (hot pink / magenta, cyan) along walls, ceilings, furniture
-  and screens, with soft bloom around them.
-- Emissive screens (TV / monitor with UI text like "PRESS X TO START") throwing coloured light.
-- Fine film grain / dither over the image.
-- Blocky low-poly figures stay; captions stay big, uppercase, white with yellow emphasis words.
-
-Apply to new videos only when the user asks for new ones; do not re-render existing videos for this.
+- Keep the normal lighting and colours of each scene (e.g. `indoor_lr`, day, sunset ...).
+- Crisp dark outlines around every block edge plus a very fine film grain.
+- This is the default now (`"look": "outline"` in the storyboard; set `"look": ""` for the old plain look).
+- The neon mood (`neon_lr`: pink/cyan edge strips, bloom, violet grade) exists but is NOT wanted by default.

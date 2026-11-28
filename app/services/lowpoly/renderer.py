@@ -229,6 +229,8 @@ uniform float u_time;
 uniform float u_flash;
 uniform float u_aspect;
 uniform float u_neon;
+uniform float u_outline;
+uniform vec2 u_texel;
 out vec4 f_color;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -289,6 +291,18 @@ void main() {
         }
         col += bloom / wsum * 1.8 * u_neon;
     }
+    if (u_outline > 0.0) {  // outlines: where neighbouring faces differ, draw a thin dark line
+        vec3 c0 = texture(u_tex, uv).rgb;
+        float e = 0.0;
+        for (int i = 0; i < 4; i++) {
+            vec2 o = (i == 0) ? vec2(u_texel.x, 0.0) : (i == 1) ? vec2(-u_texel.x, 0.0)
+                   : (i == 2) ? vec2(0.0, u_texel.y) : vec2(0.0, -u_texel.y);
+            vec3 c = texture(u_tex, uv + o * 1.5).rgb;
+            e = max(e, length(c - c0));
+        }
+        float edge = smoothstep(0.05, 0.16, e);
+        col *= 1.0 - edge * 0.55 * u_outline;
+    }
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
     col = mix(vec3(lum), col, u_saturation);
     col = col * 1.04 - 0.01;
@@ -304,6 +318,9 @@ void main() {
     vec2 q = v_uv - 0.5;
     col *= 1.0 - dot(q * vec2(1.0, 0.8), q * vec2(1.0, 0.8)) * 0.55;
     col += vec3(0.25, 0.27, 0.3) * u_flash;
+    if (u_outline > 0.0) {
+        col += (hash(uv * 913.0 + fract(u_time * 7.3)) - 0.5) * 0.035 * u_outline;
+    }
     if (u_neon > 0.0) {  // violet shadows, then fine film grain
         float l2 = dot(col, vec3(0.299, 0.587, 0.114));
         col = mix(col, col * vec3(0.92, 0.82, 1.12) + vec3(0.02, 0.0, 0.05), u_neon * (1.0 - l2));
@@ -561,6 +578,8 @@ class Renderer:
         self._set(pp, "u_flash", flash)
         self._set(pp, "u_aspect", self.height / self.width)
         self._set(pp, "u_neon", float(getattr(mood, "neon", 0.0)))
+        self._set(pp, "u_outline", float(getattr(mood, "outline", 0.0)))
+        self._set(pp, "u_texel", (1.0 / self.width, 1.0 / self.height))
         self.post_vao.render()
         data = self.out_fbo.read(components=3, alignment=1)
         return np.frombuffer(data, dtype=np.uint8).reshape(self.height, self.width, 3)
