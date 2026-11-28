@@ -33,6 +33,7 @@ class Mood:
     water_color: tuple = hex_color("#4cc3e6")
     window_glow: float = 0.0
     snow: float = 0.0
+    neon: float = 0.0  # neon look: bloom around bright edges, violet grade and film grain
 
     def sun_direction(self) -> np.ndarray:
         el, az = math.radians(self.sun_elevation), math.radians(self.sun_azimuth)
@@ -98,6 +99,12 @@ MOODS: dict[str, Mood] = {
         sky_ambient=hex_color("#4a5288"), ground_ambient=hex_color("#2c2a44"), shadow_tint=hex_color("#2a2c5c"),
         sky_zenith=hex_color("#0b1030"), sky_horizon=hex_color("#24326c"), fog_color=hex_color("#10142c"),
         fog_density=0.003, cloud_tint=hex_color("#3a4470"), exposure=1.75, saturation=1.0, stars=1.0,
+    ),
+    "neon_lr": Mood(  # living room at night, neon look: violet darkness, pink/cyan edge lights
+        sun_elevation=24, sun_azimuth=90, sun_color=hex_color("#7f6cff"), sun_strength=0.55,
+        sky_ambient=hex_color("#3a2c88"), ground_ambient=hex_color("#24184a"), shadow_tint=hex_color("#1c1450"),
+        sky_zenith=hex_color("#0a0624"), sky_horizon=hex_color("#2a1460"), fog_color=hex_color("#0c0820"),
+        fog_density=0.003, cloud_tint=hex_color("#3a2c70"), exposure=1.6, saturation=1.25, stars=1.0, neon=1.0,
     ),
     "indoor": Mood(
         sun_elevation=26, sun_azimuth=90, sun_color=hex_color("#9fb8ff"), sun_strength=1.1,

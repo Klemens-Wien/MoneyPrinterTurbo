@@ -228,6 +228,7 @@ uniform float u_snow;
 uniform float u_time;
 uniform float u_flash;
 uniform float u_aspect;
+uniform float u_neon;
 out vec4 f_color;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -273,6 +274,21 @@ float snow(vec2 uv, float t) {
 void main() {
     vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);
     vec3 col = texture(u_tex, uv).rgb * u_exposure;
+    if (u_neon > 0.0) {  // bloom: bright, saturated pixels bleed light into their surroundings
+        vec3 bloom = vec3(0.0);
+        float wsum = 0.0;
+        for (int i = 0; i < 24; i++) {
+            float a = float(i) * 2.39996;
+            float r = 0.004 + 0.028 * sqrt(float(i) / 24.0);
+            vec2 o = vec2(cos(a), sin(a)) * r * vec2(u_aspect, 1.0);
+            vec3 c = texture(u_tex, uv + o).rgb * u_exposure;
+            float m = max(max(c.r, c.g), c.b);
+            float w = 1.0 - float(i) / 24.0;
+            bloom += c * smoothstep(0.55, 1.1, m) * w;
+            wsum += w;
+        }
+        col += bloom / wsum * 1.8 * u_neon;
+    }
     float lum = dot(col, vec3(0.299, 0.587, 0.114));
     col = mix(vec3(lum), col, u_saturation);
     col = col * 1.04 - 0.01;
@@ -288,6 +304,11 @@ void main() {
     vec2 q = v_uv - 0.5;
     col *= 1.0 - dot(q * vec2(1.0, 0.8), q * vec2(1.0, 0.8)) * 0.55;
     col += vec3(0.25, 0.27, 0.3) * u_flash;
+    if (u_neon > 0.0) {  // violet shadows, then fine film grain
+        float l2 = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, col * vec3(0.92, 0.82, 1.12) + vec3(0.02, 0.0, 0.05), u_neon * (1.0 - l2));
+        col += (hash(uv * 913.0 + fract(u_time * 7.3)) - 0.5) * 0.06 * u_neon;
+    }
     f_color = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 """
@@ -539,6 +560,7 @@ class Renderer:
         self._set(pp, "u_time", time)
         self._set(pp, "u_flash", flash)
         self._set(pp, "u_aspect", self.height / self.width)
+        self._set(pp, "u_neon", float(getattr(mood, "neon", 0.0)))
         self.post_vao.render()
         data = self.out_fbo.read(components=3, alignment=1)
         return np.frombuffer(data, dtype=np.uint8).reshape(self.height, self.width, 3)

@@ -794,6 +794,7 @@ def _livingroom_scene(action, duration, lib, rng, hero, scene):
         Prop(door_key, w(livingroom.DOOR_HINGE_LOCAL), angle=door_angle),
         Prop(tv_key, w(livingroom.TV_LOCAL), visible=lambda t: (t * 11.0) % 1.0 > 0.12),
         Prop(lamp_key, w(livingroom.LAMP_LOCAL)),
+        *([Prop(lib.raw("lr_neon", livingroom.neon_mesh(), material=3), livingroom.ROOM.copy())] if scene is not None and scene.mood.startswith("neon") else []),
     ]
     couch = livingroom.COUCH_LOCAL
     middle = w((-0.6, 0.0, 0.6))
@@ -1208,6 +1209,11 @@ class Director:
                 tv = 0.75 + 0.25 * math.sin(t * 13.0) * math.sin(t * 3.7 + 1.0)
                 extras["point_light2"] = (livingroom.world(livingroom.TV_LOCAL + np.array([0.6, 0.0, 0.0])),
                                           (0.45 * tv, 0.62 * tv, 0.95 * tv), 7.5)
+                if ps.scene.mood.startswith("neon"):  # neon: magenta key light, cyan TV light
+                    pos, col, rad = extras["point_light"]
+                    k = col[0]
+                    extras["point_light"] = (pos, (1.15 * k, 0.25 * k, 0.95 * k), rad * 1.1)
+                    extras["point_light2"] = (extras["point_light2"][0], (0.15 * tv, 0.8 * tv, 1.25 * tv), 9.0)
         return cam, mood, draws, flash, extent, extras
 
     def _assign_labels(self, actor: Actor, scene: Scene, board: Storyboard) -> None:

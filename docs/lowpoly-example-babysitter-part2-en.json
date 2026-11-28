@@ -1,0 +1,183 @@
+{
+  "title": "I Babysat For A Family With Very Strange Rules. Part 2: There Was A Fifth Rule.",
+  "language": "en",
+  "description": "Part 2. You said: hide with Finn. So we did. Then I found the back of the rules paper… Rule 5 changed everything. 😨",
+  "hashtags": [
+    "Shorts",
+    "part2",
+    "rules",
+    "babysitter",
+    "horrorstory",
+    "scary",
+    "animation"
+  ],
+  "question": {
+    "text": "What do I do?",
+    "a": "Give it the name",
+    "b": "Run with Finn"
+  },
+  "hero": "babysitter",
+  "note_title": "Rule 5 (back side)",
+  "voices": {
+    "narrator": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 2,
+      "color": "#ffffff"
+    },
+    "mom": {
+      "voice": "en-US-MichelleNeural",
+      "pitch": "+0Hz",
+      "rate": 0,
+      "color": "#7fe3ff"
+    },
+    "finn": {
+      "voice": "en-US-AnaNeural",
+      "pitch": "+0Hz",
+      "rate": -4,
+      "color": "#9dff8a"
+    },
+    "upstairs": {
+      "voice": "en-US-AnaNeural",
+      "pitch": "-4Hz",
+      "rate": -6,
+      "fx": "eerie",
+      "color": "#ff5a68"
+    },
+    "door": {
+      "voice": "en-US-MichelleNeural",
+      "pitch": "-2Hz",
+      "rate": -4,
+      "fx": "eerie",
+      "color": "#ff5a68"
+    },
+    "thing": {
+      "voice": "en-US-ChristopherNeural",
+      "pitch": "-4Hz",
+      "rate": 0,
+      "fx": "monster",
+      "color": "#ff2a3a"
+    }
+  },
+  "music_style": "dread",
+  "label_style": "speech",
+  "duration": [
+    52,
+    78
+  ],
+  "chat_name": "Finn's Mom",
+  "scenes": [
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "Part two. You said: hide with Finn. So we hid behind the couch. That's when I flipped the rules paper over.",
+      "action": "lr_couch",
+      "shot": "medium",
+      "card": "PART 2"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "On the back, in shaky handwriting, there was a fifth rule.",
+      "action": "lr_couch",
+      "shot": "closeup",
+      "note": [
+        "If it learns Finn's name, it can take his place. NEVER say his name out loud."
+      ]
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "I had said his name all night. Finn, bedtime. Finn, sit down. Finn, stay with me.",
+      "action": "lr_hold",
+      "shot": "medium"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "Upstairs, something laughed. In *Finn's* voice.",
+      "action": "lr_upstairs",
+      "shot": "closeup",
+      "variant": "mom_fake",
+      "speaker": "upstairs",
+      "say": "HEHEHE..."
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "Then the knocking at the door turned into scratching. Slow. Low. Right next to the lock.",
+      "action": "lr_knock",
+      "shot": "closeup"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "My phone lit up.",
+      "action": "lr_phone",
+      "shot": "medium",
+      "chat": [
+        [
+          "them",
+          "don't trust anything that knows his name"
+        ],
+        [
+          "them",
+          "we're stuck in traffic. 40 min"
+        ],
+        [
+          "me",
+          "then who is at the door??"
+        ]
+      ]
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "The lights went out. Only the TV was still on. And on the stairs, it was standing *closer* now.",
+      "action": "lr_upstairs",
+      "shot": "medium"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "I know his name now. Give him to me, and I'll leave you alone.",
+      "action": "lr_upstairs",
+      "shot": "closeup",
+      "speaker": "thing",
+      "say": "GIVE HIM TO ME."
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "Finn squeezed my hand. Then he whispered something I will never forget.",
+      "action": "lr_hold",
+      "shot": "closeup"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "That's not even my real name.",
+      "action": "lr_couch",
+      "shot": "closeup",
+      "speaker": "finn"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "neon_lr",
+      "partner": "finn",
+      "narration": "So who have I been babysitting all night? And who is it looking for? Give it the name, or run with him? Tell me.",
+      "action": "lr_knock",
+      "shot": "medium"
+    }
+  ]
+}

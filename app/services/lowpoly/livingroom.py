@@ -210,3 +210,46 @@ def lamp_mesh() -> np.ndarray:
     mb = MeshBuilder()
     mb.cone((0, 0, 0), 0.3, 0.35, hex_color("#ffd08a"), segments=8)
     return mb.build()
+
+
+NEON_PINK = hex_color("#ff2bd6")
+NEON_CYAN = hex_color("#22e6ff")
+NEON_RED = hex_color("#ff2a3a")
+
+
+def neon_mesh() -> np.ndarray:
+    """Glowing edge strips for the neon look (drawn with the emissive material)."""
+    mb = MeshBuilder()
+    with mb.transform(scale(SXZ, SY, SXZ)):
+        e = 0.035
+        y = H - 0.06
+        # ceiling edges: pink on the long walls, cyan on the short ones
+        mb.box_min((-HX + 0.02, y, HZ - 0.06), (HX - 0.02, y + e, HZ - 0.02), NEON_PINK)
+        mb.box_min((-HX + 0.02, y, -0.56), (HX - 0.02, y + e, -0.5), NEON_PINK)  # gallery opening edge
+        mb.box_min((-HX + 0.02, y, -HZ + 0.02), (-HX + 0.06, y + e, HZ - 0.02), NEON_CYAN)
+        mb.box_min((HX - 0.06, y, -HZ + 0.02), (HX - 0.02, y + e, HZ - 0.02), NEON_CYAN)
+        # floor strips along the walls
+        mb.box_min((-HX + 0.03, 0.13, -HZ + 0.03), (-HX + 0.06, 0.16, HZ - 0.03), NEON_PINK)
+        mb.box_min((-2.3, 0.13, HZ - 0.06), (HX - 0.03, 0.16, HZ - 0.03), NEON_CYAN)
+        # vertical corner strips
+        for x, z, c in ((-HX + 0.04, HZ - 0.04, NEON_CYAN), (HX - 0.04, HZ - 0.04, NEON_PINK),
+                        (HX - 0.04, -0.6, NEON_CYAN), (-HX + 0.04, -HZ + 0.04, NEON_PINK)):
+            mb.box_min((x - 0.02, 0.0, z - 0.02), (x + 0.02, H, z + 0.02), c)
+        # door frame outline
+        mb.box_min((-3.72, 0.0, HZ - 0.1), (-3.68, DOOR_H + 0.12, HZ - 0.07), NEON_RED)
+        mb.box_min((-2.32, 0.0, HZ - 0.1), (-2.28, DOOR_H + 0.12, HZ - 0.07), NEON_RED)
+        mb.box_min((-3.72, DOOR_H + 0.08, HZ - 0.1), (-2.28, DOOR_H + 0.12, HZ - 0.07), NEON_RED)
+        # stair nosing lights (each step edge glows)
+        steps = 9
+        for k in range(steps):
+            x0 = -2.6 + k * (3.6 / steps)
+            y1 = (k + 1) * H / steps
+            mb.box_min((x0, y1 + 0.005, -2.66), (x0 + 3.6 / steps, y1 + 0.03, -2.6), NEON_CYAN)
+        # banister and gallery railing glow
+        mb.box((-0.8, 1.95, -2.6), (4.2, 0.03, 0.03), NEON_PINK)
+        mb.box((3.0, H + 1.05, -0.55), (4.0, 0.03, 0.03), NEON_PINK)
+        # TV backlight and an LED strip under the couch
+        mb.box_min((-HX + 0.03, 0.75, 0.55), (-HX + 0.05, 1.95, 2.65), NEON_CYAN)
+        cx, _, cz = COUCH_LOCAL
+        mb.box_min((cx - 0.5, 0.02, cz - 1.3), (cx - 0.47, 0.05, cz + 1.3), NEON_PINK)
+    return mb.build()
