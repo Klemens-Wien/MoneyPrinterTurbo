@@ -475,7 +475,7 @@ def lantern_mesh() -> np.ndarray:
 def door_gap_mesh() -> np.ndarray:
     """Warm light leaking under the front door (from the porch lantern)."""
     mb = MeshBuilder()
-    mb.box((0.0, 0.0, 0.0), (1.0, 0.035, 0.02), hex_color("#ffcf7a"))
+    mb.box((0.0, 0.0, 0.0), (1.05, 0.06, 0.02), hex_color("#ffe2a0"))
     return mb.build()
 
 
@@ -483,7 +483,7 @@ def door_feet_mesh() -> np.ndarray:
     """Two shadows in the light under the door: someone is standing right outside."""
     mb = MeshBuilder()
     for x in (-0.2, 0.18):
-        mb.box((x, 0.0, 0.0), (0.2, 0.04, 0.03), hex_color("#050406"))
+        mb.box((x, 0.0, 0.0), (0.22, 0.07, 0.03), hex_color("#050406"))
     return mb.build()
 
 

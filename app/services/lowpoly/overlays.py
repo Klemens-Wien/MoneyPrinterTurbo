@@ -402,7 +402,10 @@ class LabelLayer:
             if abs(s - 1.0) > 0.02:
                 img = img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BILINEAR)
             arr = np.asarray(img)
-            frame = blend(frame, arr, int(x - arr.shape[1] / 2), int(y - arr.shape[0]), 1.0)
+            # keep every bubble fully on screen and below the top badges
+            bx = int(np.clip(x - arr.shape[1] / 2, 8, self.width - arr.shape[1] - 8))
+            by = int(np.clip(y - arr.shape[0], self.height * 0.15, self.height - arr.shape[0] - 8))
+            frame = blend(frame, arr, bx, by, 1.0)
         return frame
 
 
@@ -712,7 +715,7 @@ class NoteCard:
         count = sum(1 for lt in self.line_times() if t >= lt)
         img = self._img(max(0, count))
         k = min(1.0, (t - self.start) / 0.25) * min(1.0, (self.end - t) / 0.2)
-        return blend(frame, img, (self.width - img.shape[1]) // 2, int(self.height * 0.12), k)
+        return blend(frame, img, (self.width - img.shape[1]) // 2, int(self.height * 0.15), k)
 
 
 def reveal_circle(frame: np.ndarray, point, vp, t: float, start: float, label: str = "FAKE") -> np.ndarray:
