@@ -48,6 +48,8 @@ ACTIONS = {
     "hat_trial": "(big city) the whole city surrounds the man in front of the monument",
     "hat_talk": "(big city) the narrator talks face to face with the man",
     "hat_gift": "(big city) the man's hat lies on the narrator's doorstep",
+    "wild_stairs": "(wilderness) climbing the lookout tower stairs, counting the steps (variant thing: on the landing)",
+    "wild_hide": "(wilderness) hiding behind the woodpile at night (variant thing: it walks across the clearing)",
     "wild_arrive": "(wilderness) the narrator walks up the dirt road to the ranger station",
     "wild_porch": "(wilderness) on the cabin porch looking at the forest (variant thing: it stands at the trees)",
     "wild_tower": "(wilderness) up on the lookout tower (variant thing: it stands below, looking up)",

@@ -1,7 +1,7 @@
 {
   "title": "I Took A Job Guarding Something In The Wilderness. The Last Guard Left These Rules.",
   "language": "en",
-  "description": "$4,000 a week. Live alone at a ranger station deep in the woods. The last guard was there 3 years… then vanished. He left 6 rules. 😨",
+  "description": "$4,000 a week. Guard a ranger station deep in the woods. The last guard vanished after 3 years. Rule 1: count the stairs. Rule 2: if there are more, HIDE. 😨",
   "hashtags": [
     "Shorts",
     "rules",
@@ -82,8 +82,8 @@
       "shot": "medium",
       "mood": "indoor_lr",
       "note": [
-        "Climb the tower every night at 9. Count the trees.",
-        "If there is one tree more than yesterday, stay inside.",
+        "Every night at 9, climb the tower. Count the steps. There are 40.",
+        "If there are more steps than yesterday, don't come down. Hide.",
         "Never answer the radio after midnight.",
         "Nobody will knock. If someone knocks, it's not someone.",
         "Don't look out the window when the stove goes out.",
@@ -91,26 +91,40 @@
       ]
     },
     {
-      "narration": "Night one. Nine o'clock. I climbed the tower and counted the trees. Two hundred and twelve.",
+      "narration": "Night one. Nine o'clock. I climbed the tower and counted every step. Forty.",
       "setting": "wild_tower",
-      "action": "wild_tower",
+      "action": "wild_stairs",
       "shot": "medium",
       "mood": "night",
       "card": "Night 1"
     },
     {
-      "narration": "Night four. Two hundred and *thirteen*.",
+      "narration": "Night four. Thirty eight. Thirty nine. Forty. Forty *one*.",
       "setting": "wild_tower",
-      "action": "wild_tower",
+      "action": "wild_stairs",
       "shot": "closeup",
       "mood": "night",
-      "variant": "thing",
       "card": "Night 4"
     },
     {
-      "narration": "The new tree had arms.",
+      "narration": "The extra step wasn't wood. It was soft. And something was standing on the landing above me.",
       "setting": "wild_tower",
-      "action": "wild_tower",
+      "action": "wild_stairs",
+      "shot": "low_angle",
+      "mood": "night",
+      "variant": "thing"
+    },
+    {
+      "narration": "Rule two. Hide. I jumped the railing and crawled behind the woodpile.",
+      "setting": "wild_clearing",
+      "action": "wild_hide",
+      "shot": "closeup",
+      "mood": "night"
+    },
+    {
+      "narration": "Then it came down. Forty one steps. Slowly. And walked right past me.",
+      "setting": "wild_clearing",
+      "action": "wild_hide",
       "shot": "medium",
       "mood": "night",
       "variant": "thing"

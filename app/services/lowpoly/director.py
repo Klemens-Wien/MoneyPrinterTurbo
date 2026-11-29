@@ -613,7 +613,7 @@ KRAMPUS_ACTIONS = {"krampus_interview", "bells", "krampus_lane", "krampus_pack",
                    "krampus_leave"}
 
 
-WILD_ACTIONS = {"wild_arrive", "wild_porch", "wild_tower", "wild_forest", "wild_thing", "cabin_note", "cabin_radio",
+WILD_ACTIONS = {"wild_stairs", "wild_hide", "wild_arrive", "wild_porch", "wild_tower", "wild_forest", "wild_thing", "cabin_note", "cabin_radio",
                 "cabin_window", "cabin_door", "cabin_bunk"}
 CABIN_ACTIONS = {a for a in WILD_ACTIONS if a.startswith("cabin_")}
 
@@ -654,6 +654,31 @@ def _wild_scene(action, duration, lib, rng, hero, scene):
         if thing_on:
             members.append(thing(W((-10.0, 0.0, -20.0)), top, anim="doll"))
         return Group(members, 0), 0.6
+    if action == "wild_stairs":  # climbing the tower stairs (second flight), counting every step
+        tx, _, tz = wd.TOWER_LOCAL
+        half, flight = 2.4, wd.TOWER_TOP / 5
+        z0, z1 = tz + half - 0.3, tz - half + 0.3
+        start = W((tx + half + 0.7, flight + flight / 8, z0))
+        d = np.array([0.0, flight * 7 / 8, z1 - z0])
+        length = float(np.linalg.norm(d))
+        d /= length
+        speed = length / max(duration, 1.0) * 0.8
+        hero_fig = Figure(hero, start, anim="walk", path=LinePath(start, d, speed), heading=math.pi)
+        members = [hero_fig]
+        if thing_on:  # something is waiting on the landing above
+            members.append(thing(W((tx + half + 0.7, 2 * flight + 0.1, z1 - 0.2)), start, anim="doll"))
+        return Group(members, 0), 0.5
+    if action == "wild_hide":  # crouched behind the woodpile while it walks across the clearing
+        c = wd.CABIN_LOCAL
+        hp = W((c[0] + wd.CABIN_W / 2 + 2.4, 0.0, c[2] - 1.0))
+        hero_fig = Figure(hero, hp, anim="crouch", face_target=hp + np.array([-10.0, 0.0, 0.0]))
+        members = [hero_fig]
+        if thing_on:
+            tp0 = W((-1.0, 0.0, 2.6))
+            tdir = np.array([1.0, 0.0, 0.0])
+            members.append(thing(tp0, hp, anim="walk"))
+            members[-1].path = LinePath(tp0, tdir, 1.2)
+        return Group(members, 0), 0.5
     if action == "wild_forest":  # on the trail with a flashlight; something keeps pace between the trees
         d = wd.TRAIL_DIR
         start = W(d * 22.0)
@@ -1499,6 +1524,18 @@ class Director:
                 return Camera(tuple(top + np.array([0.8, 0.2, -3.0 + 0.6 * e])), tuple(top), 46)
             return Camera(tuple(W(wd.TOWER_LOCAL + np.array([10.0 - 2 * e, 7.0 + 3 * e, -16.0]))),
                           tuple(top + np.array([0.0, -2.0, 0.0])), 58)
+        if a == "wild_stairs":
+            if len(mem) > 1 and (close or low):  # looking up the stairs: something is on the landing
+                t = mem[1].focus(local)
+                return Camera(tuple(h + np.array([0.0, 0.3, 0.9])), tuple(t + np.array([0.0, 0.3, 0.0])), 50)
+            if close:  # his feet on the steps, counting
+                return Camera(tuple(h + np.array([1.6, -0.6, -1.4])), tuple(h + np.array([0.0, -1.0, -0.3])), 50)
+            return Camera(tuple(h + np.array([4.8 - 0.6 * e, 0.6, 1.5])), tuple(h + np.array([-0.4, 0.2, -0.6])), 56)
+        if a == "wild_hide":
+            if len(mem) > 1 and not close:  # over the woodpile: it walks past
+                t = mem[1].focus(local)
+                return Camera(tuple(h + np.array([2.6, 1.5, 1.4])), tuple(t + np.array([0.0, -0.5, 0.0])), 54)
+            return Camera(tuple(h + np.array([0.9, 0.4, -4.2 + 0.6 * e])), tuple(h + np.array([-0.6, -0.4, 0.0])), 56)
         if a == "wild_forest":
             fw = hero.forward(local)
             side = np.array([fw[2], 0.0, -fw[0]])
