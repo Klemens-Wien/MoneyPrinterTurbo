@@ -55,6 +55,18 @@ class ActorLibrary:
             return {p_name: self._store(f"fig_{variant}_{p_name}", b) for p_name, b in parts.items()}
         if all(k in self.meshes for k in keys):
             return {p: k for k, p in keys.items()}
+        if variant == "tall_thing":  # pale face, black clothes, small white glowing eyes, very long arms
+            parts = props.figure_parts(props.TALL_THING_COLORS)
+            for arm in ("arm_l", "arm_r"):
+                parts[arm].box((0, -1.05, 0), (0.26, 0.9, 0.3), props.TALL_THING_COLORS["shirt"])
+                parts[arm].box((0, -1.6, 0), (0.24, 0.3, 0.28), props.TALL_THING_COLORS["skin"])
+            out = {p_name: self._store(f"fig_{variant}_{p_name}", b) for p_name, b in parts.items()}
+            glow = MeshBuilder()
+            for side in (-1, 1):
+                glow.box((side * 0.17, 0.5, 0.43), (0.1, 0.06, 0.03), hex_color("#f4f8ff"))
+            out["head_glow"] = self._store("fig_tall_thing_head_glow", glow)
+            self.materials[out["head_glow"]] = 3
+            return out
         if variant.endswith("_fake") and variant != "mom_fake":  # a copy of someone: pale skin, glowing eyes
             base = {"max": props.MAX_COLORS, "sister": props.SISTER_COLORS, "finn": props.FINN_COLORS,
                     **props.HERO_VARIANTS}.get(variant[:-5], props.HERO_COLORS)

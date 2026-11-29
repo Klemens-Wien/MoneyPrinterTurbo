@@ -1,0 +1,183 @@
+{
+  "title": "I Took A Job Guarding Something In The Wilderness. The Last Guard Left These Rules.",
+  "language": "en",
+  "description": "$4,000 a week. Live alone at a ranger station deep in the woods. The last guard was there 3 years… then vanished. He left 6 rules. 😨",
+  "hashtags": [
+    "Shorts",
+    "rules",
+    "horrorstory",
+    "wilderness",
+    "scary",
+    "creepy",
+    "animation"
+  ],
+  "question": {
+    "text": "What do I do?",
+    "a": "Answer the radio",
+    "b": "Open the door"
+  },
+  "hero": "ranger",
+  "note_title": "Station rules",
+  "voices": {
+    "narrator": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 0,
+      "color": "#ffffff"
+    },
+    "boss": {
+      "voice": "en-US-GuyNeural",
+      "pitch": "-2Hz",
+      "rate": 0,
+      "fx": "phone",
+      "color": "#7fe3ff"
+    },
+    "radio": {
+      "voice": "en-US-ChristopherNeural",
+      "pitch": "-2Hz",
+      "rate": -4,
+      "fx": "phone",
+      "color": "#ff5a68"
+    },
+    "voice": {
+      "voice": "en-US-AndrewNeural",
+      "pitch": "-3Hz",
+      "rate": -8,
+      "fx": "eerie",
+      "color": "#ff5a68"
+    }
+  },
+  "music_style": "dread",
+  "label_style": "speech",
+  "duration": [
+    56,
+    84
+  ],
+  "scenes": [
+    {
+      "narration": "Four thousand dollars a week. Just guard a station in the middle of nowhere. Nobody told me what I was *guarding*.",
+      "setting": "wild_road",
+      "action": "wild_arrive",
+      "shot": "medium",
+      "mood": "overcast"
+    },
+    {
+      "narration": "No town for eighty miles. One radio. One road. And a gate with a sign: do not leave after dark.",
+      "setting": "wild_road",
+      "action": "wild_arrive",
+      "shot": "pull_back",
+      "mood": "overcast"
+    },
+    {
+      "narration": "The last guard was here for three years. Then one night he just *vanished*. His boots were still by the door.",
+      "setting": "wild_clearing",
+      "action": "wild_porch",
+      "shot": "medium",
+      "mood": "sunset"
+    },
+    {
+      "narration": "He left a paper on the wall. Six rules.",
+      "setting": "cabin",
+      "action": "cabin_note",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "note": [
+        "Climb the tower every night at 9. Count the trees.",
+        "If there is one tree more than yesterday, stay inside.",
+        "Never answer the radio after midnight.",
+        "Nobody will knock. If someone knocks, it's not someone.",
+        "Don't look out the window when the stove goes out.",
+        "If you hear my voice, I'm not coming back."
+      ]
+    },
+    {
+      "narration": "Night one. Nine o'clock. I climbed the tower and counted the trees. Two hundred and twelve.",
+      "setting": "wild_tower",
+      "action": "wild_tower",
+      "shot": "medium",
+      "mood": "night",
+      "card": "Night 1"
+    },
+    {
+      "narration": "Night four. Two hundred and *thirteen*.",
+      "setting": "wild_tower",
+      "action": "wild_tower",
+      "shot": "closeup",
+      "mood": "night",
+      "variant": "thing",
+      "card": "Night 4"
+    },
+    {
+      "narration": "The new tree had arms.",
+      "setting": "wild_tower",
+      "action": "wild_tower",
+      "shot": "medium",
+      "mood": "night",
+      "variant": "thing"
+    },
+    {
+      "narration": "At twelve-oh-one, the radio crackled.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "card": "12:01 AM"
+    },
+    {
+      "narration": "Station seven, come in. This is headquarters. Please respond.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "closeup",
+      "mood": "indoor_lr",
+      "speaker": "radio",
+      "say": "STATION 7, RESPOND."
+    },
+    {
+      "narration": "Rule three. Never answer after midnight. Then the stove went out.",
+      "setting": "cabin",
+      "action": "cabin_bunk",
+      "shot": "medium",
+      "mood": "indoor_lr"
+    },
+    {
+      "narration": "I looked anyway.",
+      "setting": "cabin",
+      "action": "cabin_window",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "variant": "thing"
+    },
+    {
+      "narration": "It was right outside. Taller than the door. Smiling with a face that didn't fit.",
+      "setting": "cabin",
+      "action": "cabin_window",
+      "shot": "closeup",
+      "mood": "indoor_lr",
+      "variant": "thing"
+    },
+    {
+      "narration": "Then three knocks. And a voice I had only heard on the radio tapes.",
+      "setting": "cabin",
+      "action": "cabin_door",
+      "shot": "closeup",
+      "mood": "indoor_lr"
+    },
+    {
+      "narration": "Kid, it's me. The guard before you. Let me in. Don't answer the radio, it's not headquarters.",
+      "setting": "cabin",
+      "action": "cabin_door",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "speaker": "voice",
+      "say": "LET ME IN, KID."
+    },
+    {
+      "narration": "Rule six. If you hear my voice, I'm not coming back. And the radio said: don't open that door. Who do I trust? Tell me.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "say": "DON'T OPEN THAT DOOR."
+    }
+  ]
+}

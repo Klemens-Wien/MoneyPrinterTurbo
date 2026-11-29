@@ -27,6 +27,7 @@ from .mesh import translate
 from .renderer import Camera, Draw
 from .storyboard import Scene, Storyboard
 from . import interior, livingroom, skyline
+from . import wild as wild_mod
 from .world import HOME_POS, SETTINGS, World
 
 INTERIOR_ACTIONS = {"bed", "sit_up", "noises", "doorway", "closet", "empty_doorway",
@@ -408,6 +409,9 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
     if setting_name == "bedroom" or action in INTERIOR_ACTIONS:
         return _bedroom_scene(action, duration, lib, rng, hero)
 
+    if action in WILD_ACTIONS:
+        return _wild_scene(action, duration, lib, rng, hero, scene)
+
     if action in CITY_ACTIONS:
         return _city_scene(action, stage, duration, facing_cam, lib, rng, hero, scene)
 
@@ -607,6 +611,92 @@ def _skyline_scene(action, setting_name, stage, duration, yaw, mood, lib, rng, h
 
 KRAMPUS_ACTIONS = {"krampus_interview", "bells", "krampus_lane", "krampus_pack", "krampus_window", "krampus_chase", "krampus_door",
                    "krampus_leave"}
+
+
+WILD_ACTIONS = {"wild_arrive", "wild_porch", "wild_tower", "wild_forest", "wild_thing", "cabin_note", "cabin_radio",
+                "cabin_window", "cabin_door", "cabin_bunk"}
+CABIN_ACTIONS = {a for a in WILD_ACTIONS if a.startswith("cabin_")}
+
+
+def _wild_scene(action, duration, lib, rng, hero, scene):
+    """Ranger station in the wilderness. scene.variant == "thing": the tall thing shows up in this scene."""
+    from . import wild as wd
+    W, R = wd.world, wd.room
+    say = (scene.say if scene is not None else "") or ""
+    thing_on = scene is not None and scene.variant == "thing"
+    tp = lib.figure("tall_thing")
+
+    def thing(pos, face, anim="doll"):
+        return Figure(tp, np.asarray(pos, dtype=np.float64), anim=anim, face_target=np.asarray(face, dtype=np.float64),
+                      size=1.55, phase=1.3)
+
+    def voice(pos):  # an invisible speaker (e.g. the radio) that can carry a speech bubble
+        f = Figure({}, np.asarray(pos, dtype=np.float64) - np.array([0.0, 1.6, 0.0]))
+        if say:
+            f.label, f.label_style, f.label_locked = say, "danger", True
+        return f
+
+    if action == "wild_arrive":  # walking up the dirt road towards the station, backpack on
+        start = W((0.0, 0.0, -30.0))
+        hero_fig = Figure(hero, start, anim="walk", path=LinePath(start, np.array([0.0, 0.0, 1.0]), 1.4))
+        return Group([hero_fig, Marker(W((0.0, 3.0, 12.0)))], 0, look=None), 0.5
+    if action == "wild_porch":
+        p = W(wd.PORCH_LOCAL + np.array([0.8, -0.35, 0.0]))
+        hero_fig = Figure(hero, p + np.array([0.0, 0.42, 0.0]), anim="idle", face_target=W((0.0, 0.0, -30.0)))
+        members = [hero_fig]
+        if thing_on:
+            members.append(thing(W((-6.0, 0.0, -31.0)), p))
+        return Group(members, 0), 0.5
+    if action == "wild_tower":
+        top = W(wd.TOWER_LOCAL + np.array([0.0, wd.TOWER_TOP + 0.25, -1.2]))
+        hero_fig = Figure(hero, top, anim="look_up" if not thing_on else "idle", face_target=top + np.array([0.0, 0.0, -10.0]))
+        members = [hero_fig]
+        if thing_on:
+            members.append(thing(W((-10.0, 0.0, -20.0)), top, anim="doll"))
+        return Group(members, 0), 0.6
+    if action == "wild_forest":  # on the trail with a flashlight; something keeps pace between the trees
+        d = wd.TRAIL_DIR
+        start = W(d * 22.0)
+        hero_fig = Figure(hero, start, anim="walk", path=LinePath(start, d, 1.1))
+        members = [hero_fig]
+        if thing_on:
+            side = np.array([d[2], 0.0, -d[0]])
+            tpos = start - d * 9.0 + side * 6.5
+            members.append(thing(tpos, start, anim="walk"))
+            members[-1].path = LinePath(tpos, d, 1.1)
+        return Group(members, 0), 0.5
+    if action == "wild_thing":  # it stands at the edge of the clearing, staring at the lit cabin
+        cabin = W(wd.CABIN_LOCAL)
+        tpos = W((4.0, 0.0, -24.0))
+        return Group([thing(tpos, cabin), Marker(cabin + np.array([0.0, 2.0, 0.0]))], 0), 0.6
+    # ------- inside the station
+    deco = [Prop(lib.raw("wild_lantern", wd.lantern_mesh(), material=3), R(wd.LANTERN_LOCAL)),
+            Prop(lib.raw("wild_radio_glow", wd.radio_glow_mesh(), material=3),
+                 R(wd.RADIO_LOCAL + np.array([0.26, 0.12, 0.0])), visible=lambda t: math.sin(t * 6.0) > -0.2)]
+    if action == "cabin_note":
+        p = R(wd.NOTE_LOCAL + np.array([0.75, -wd.NOTE_LOCAL[1], 1.0]))
+        hero_fig = Figure(hero, p, anim="idle", face_target=R(wd.NOTE_LOCAL))
+        return Group([hero_fig, Marker(R(wd.NOTE_LOCAL))] + deco, 0), 0.4
+    if action == "cabin_radio":
+        p = R(wd.DESK_LOCAL + np.array([0.95, 0.0, 0.0]))
+        hero_fig = Figure(hero, p, anim="talk" if scene is not None and scene.speaker else "idle",
+                          face_target=R(wd.RADIO_LOCAL))
+        return Group([hero_fig, voice(R(wd.RADIO_LOCAL + np.array([0.1, 0.5, 0.0])))] + deco, 0), 0.4
+    if action == "cabin_window":
+        p = R(wd.WINDOW_LOCAL + np.array([-1.0, -wd.WINDOW_LOCAL[1], -0.9]))
+        hero_fig = Figure(hero, p, anim="idle", face_target=R(wd.WINDOW_LOCAL))
+        members = [hero_fig]
+        if thing_on:
+            members.append(thing(R(wd.WINDOW_LOCAL + np.array([0.2, -wd.WINDOW_LOCAL[1], 3.2])), p, anim="doll"))
+        return Group(members + deco, 0), 0.4
+    if action == "cabin_door":
+        p = R(wd.DOOR_LOCAL + np.array([-0.2, 0.0, 2.2]))
+        hero_fig = Figure(hero, p, anim="idle", face_target=R(wd.DOOR_LOCAL))
+        return Group([hero_fig, voice(R(wd.DOOR_LOCAL + np.array([0.0, 2.0, 0.1])))] + deco, 0), 0.4
+    # cabin_bunk: lying awake in the bunk
+    p = R(wd.BUNK_LOCAL + np.array([0.0, 0.85, 0.2]))
+    hero_fig = Figure(hero, p, anim="lie", heading=math.pi)
+    return Group([hero_fig] + deco, 0), 0.4
 
 
 CITY_ACTIONS = {"mayor_speech", "zero_pride", "hat_walk", "hat_storm", "zero_panic", "hat_trial", "hat_talk", "hat_gift"}
@@ -1122,7 +1212,8 @@ class Director:
         local = t - ps.start
         shot, yaw, u, _ = ps.shot_at(local)
         living = ps.scene.setting == "livingroom" or ps.scene.action in LR_ACTIONS
-        indoor = living or ps.scene.setting == "bedroom" or ps.scene.action in INTERIOR_ACTIONS
+        cabin = ps.scene.action in CABIN_ACTIONS
+        indoor = living or cabin or ps.scene.setting == "bedroom" or ps.scene.action in INTERIOR_ACTIONS
         k = min(local / MOOD_BLEND_SECONDS, 1.0)
         mood = mood_lib.blend(ps.mood_from, ps.mood_to, k * k * (3 - 2 * k))
         if indoor or (ps.mood_from.snow > 0) != (ps.mood_to.snow > 0):  # a cut to another place: no fade
@@ -1133,6 +1224,7 @@ class Director:
             look_ratio=ps.actor.look_ratio if isinstance(ps.actor, Group) else None,
             obstacles=None if indoor else self._obstacles(ps, local),
             bounds=((livingroom.BOUNDS_MIN, livingroom.BOUNDS_MAX) if living else
+                    (wild_mod.ROOM_MIN, wild_mod.ROOM_MAX) if cabin else
                     (interior.BOUNDS_MIN, interior.BOUNDS_MAX) if indoor else self._cam_bounds(ps)),
         )
         if shot == "pov":
@@ -1151,6 +1243,8 @@ class Director:
             cam = self._twins_camera(shot, u)
         if ps.scene.action == "krampus_interview":
             cam = self._interview_camera(ps, shot, u, local) or cam
+        if ps.scene.action in WILD_ACTIONS:
+            cam = self._wild_camera(ps, shot, u, local) or cam
         if ps.scene.action in CITY_ACTIONS and shot != "pov":
             cam = self._city_camera(ps, shot, u, local) or cam
         elif ps.scene.setting.startswith("city_") and ps.scene.action in ("alone", "duo", "crowd", "walk", "run", "wave"):
@@ -1204,7 +1298,16 @@ class Director:
                     flicker = 0.7 + 0.3 * math.sin(t * 19.0) * math.sin(t * 5.3)
                     if (t * 3.1) % 4.0 < 0.12:
                         flicker = 0.15  # the lights cut out for a moment
+            if cabin:  # an oil lantern on the desk, the radio's green display
+                lamp, radius = wild_mod.room(wild_mod.LANTERN_LOCAL + np.array([0.0, 0.2, 0.0])), 7.5
+                flicker = 0.88 + 0.12 * math.sin(t * 9.0) * math.sin(t * 2.3 + 1.0)
+                if ps.scene.action in ("cabin_door", "cabin_window") and (t * 2.7) % 5.0 < 0.15:
+                    flicker = 0.2
             extras["point_light"] = (lamp, (1.0 * flicker, 0.72 * flicker, 0.4 * flicker), radius)
+            if cabin:
+                g = 0.6 + 0.4 * (math.sin(t * 6.0) > -0.2)
+                extras["point_light2"] = (wild_mod.room(wild_mod.RADIO_LOCAL + np.array([0.5, 0.1, 0.0])),
+                                          (0.15 * g, 0.55 * g, 0.25 * g), 3.5)
             if living:  # the TV throws cold flickering light across the room
                 tv = 0.75 + 0.25 * math.sin(t * 13.0) * math.sin(t * 3.7 + 1.0)
                 extras["point_light2"] = (livingroom.world(livingroom.TV_LOCAL + np.array([0.6, 0.0, 0.0])),
@@ -1214,6 +1317,15 @@ class Director:
                     k = col[0]
                     extras["point_light"] = (pos, (1.15 * k, 0.25 * k, 0.95 * k), rad * 1.1)
                     extras["point_light2"] = (extras["point_light2"][0], (0.15 * tv, 0.8 * tv, 1.25 * tv), 9.0)
+        if ps.scene.action in WILD_ACTIONS and not cabin:
+            mem = ps.actor.members if isinstance(ps.actor, Group) else [ps.actor]
+            if ps.scene.action == "wild_forest" and mem:  # the flashlight
+                h = mem[0]
+                extras["point_light"] = (h.focus(local) + h.forward(local) * 1.5 + np.array([0.0, -0.3, 0.0]),
+                                         (1.25, 1.15, 0.95), 13.0)
+            else:  # the porch lantern
+                extras["point_light"] = (wild_mod.world(wild_mod.PORCH_LOCAL + np.array([-0.6, 2.3, 0.4])),
+                                         (1.2, 0.85, 0.45), 11.0)
         return cam, mood, draws, flash, extent, extras
 
     def _assign_labels(self, actor: Actor, scene: Scene, board: Storyboard) -> None:
@@ -1225,7 +1337,7 @@ class Director:
         for i, m in enumerate(members):
             if not isinstance(m, Figure) or m.label_locked:
                 continue
-            first_key = next(iter(m.parts.values()))
+            first_key = next(iter(m.parts.values()), "")
             if m.parts != hero_parts and first_key.startswith("fig_hero_"):  # the narrator in disguise: no label
                 continue
             if m.parts == hero_parts:
@@ -1242,7 +1354,7 @@ class Director:
             elif scene.npc_label and m.size >= 0.7:
                 m.label, m.label_style = scene.npc_label, "speech" if speech else "npc"
             elif npc_labels and m.size >= 0.7:
-                key = next(iter(m.parts.values()))  # e.g. "fig_rich3_torso"
+                key = next(iter(m.parts.values()), "")  # e.g. "fig_rich3_torso"
                 kind = next((k for k in ("rich", "poor", "guard") if f"fig_{k}" in key), "default")
                 pool = npc_labels.get(kind) or npc_labels.get("default") or []
                 if pool:
@@ -1341,6 +1453,100 @@ class Director:
         side_sign = 1.0 if np.dot(toward, np.cross(up, across)) >= 0 else -1.0
         eye = mid - across * 2.6 + np.cross(up, across) * side_sign * (6.0 - 1.0 * e) + up * 0.6
         return Camera(tuple(eye), tuple(mid + up * 0.2), 52)
+
+    def _wild_camera(self, ps, shot: str, u: float, local: float):
+        """Composed shots for the wilderness station (outside) and the room inside it."""
+        from . import wild as wd
+        e = u * u * (3 - 2 * u)
+        W, R = wd.world, wd.room
+        a = ps.scene.action
+        mem = ps.actor.members if isinstance(ps.actor, Group) else [ps.actor]
+        hero = mem[0]
+        h = hero.focus(local)
+        close = shot in ("closeup", "dolly_in")
+        low = shot in ("low_angle", "crane_up")
+        wide = shot in ("aerial_orbit", "pull_back", "top_down", "flyover")
+        if a == "wild_arrive":
+            if wide:
+                return Camera(tuple(W((-14.0 + 4 * e, 16.0 - 3 * e, -48.0))), tuple(W((0.0, 3.0, 4.0))), 52)
+            if close:
+                return Camera(tuple(h + np.array([1.2, 0.3, 3.2])), tuple(h + np.array([0.0, 0.1, 0.0])), 46)
+            return Camera(tuple(h + np.array([2.8, 0.8, -7.0 + e])), tuple(h + np.array([0.0, 0.2, 6.0])), 56)
+        if a == "wild_porch":
+            if len(mem) > 1:  # over the shoulder into the forest, it is standing there
+                t = mem[1].focus(local)
+                if close:
+                    return Camera(tuple(t + np.array([0.6, 0.0, 6.0 - 1.5 * e])), tuple(t + np.array([0.0, 0.4, 0.0])), 40)
+                return Camera(tuple(h + np.array([1.2, 0.5, 2.2])), tuple(t + np.array([0.0, 1.0, 0.0])), 50)
+            if close:
+                return Camera(tuple(h + np.array([0.9, 0.1, -2.8 + 0.5 * e])), tuple(h + np.array([0.0, 0.0, 0.0])), 46)
+            if wide:
+                return Camera(tuple(W((12.0 - 4 * e, 9.0, -22.0))), tuple(W((0.0, 2.5, 9.0))), 56)
+            return Camera(tuple(h + np.array([3.5, 0.6 - 0.2 * e, -6.5 + e])), tuple(h + np.array([-0.5, -0.2, 2.0])), 54)
+        if a == "wild_tower":
+            top = h
+            if len(mem) > 1:
+                t = mem[1].focus(local)
+                if close:  # from the tower down to it
+                    return Camera(tuple(top + np.array([0.6, 0.4, 0.5])), tuple(t), 26 - 4 * e)
+                back = t - top
+                back[1] = 0.0
+                back /= np.linalg.norm(back) + 1e-9
+                side = np.array([back[2], 0.0, -back[0]])
+                return Camera(tuple(t + back * (6.5 - e) + side * 3.0 + np.array([0.0, -1.2, 0.0])),
+                              tuple(top + np.array([0.0, -3.0, 0.0])), 62)
+            if close:
+                return Camera(tuple(top + np.array([0.8, 0.2, -3.0 + 0.6 * e])), tuple(top), 46)
+            return Camera(tuple(W(wd.TOWER_LOCAL + np.array([10.0 - 2 * e, 7.0 + 3 * e, -16.0]))),
+                          tuple(top + np.array([0.0, -2.0, 0.0])), 58)
+        if a == "wild_forest":
+            fw = hero.forward(local)
+            side = np.array([fw[2], 0.0, -fw[0]])
+            if len(mem) > 1 and (close or low):  # look back: it is right there between the trees
+                t = mem[1].focus(local)
+                return Camera(tuple(h + fw * 1.2 + np.array([0.0, 0.2, 0.0])), tuple(t), 44)
+            if close:
+                return Camera(tuple(h + fw * 2.6 + side * 0.5), tuple(h), 46)
+            return Camera(tuple(h - fw * 5.5 + side * 1.6 + np.array([0.0, 0.9, 0.0])), tuple(h + fw * 4.0), 58)
+        if a == "wild_thing":
+            t = hero.focus(local)
+            if close:
+                return Camera(tuple(t + np.array([0.4, 0.2, -3.4 + 0.6 * e])), tuple(t + np.array([0.0, 0.5, 0.0])), 42)
+            if low:
+                return Camera(tuple(t + np.array([2.0, -2.0, -5.0])), tuple(t + np.array([0.0, 1.4, 0.0])), 60)
+            return Camera(tuple(t + np.array([-3.5 + e, 0.6, -9.0])), tuple(W((0.0, 2.2, 12.0))), 50)
+        # ---- inside
+        if a == "cabin_note":
+            n = R(wd.NOTE_LOCAL)
+            if close:
+                return Camera(tuple(n + np.array([-0.5, -0.1, 1.8 - 0.3 * e])), tuple(n + np.array([0.2, -0.15, 0.0])), 48)
+            nl = wd.NOTE_LOCAL
+            return Camera(tuple(R((nl[0] + 1.6 - 0.2 * e, 1.75, -wd.RZ + 2.5))), tuple(R((nl[0] + 0.2, 1.45, -wd.RZ + 0.5))), 58)
+        if a == "cabin_radio":
+            r = R(wd.RADIO_LOCAL)
+            if close:
+                return Camera(tuple(r + np.array([1.25, 0.3, -1.7 + 0.3 * e])), tuple(r + np.array([0.6, 0.15, 0.0])), 50)
+            if low:
+                return Camera(tuple(r + np.array([1.6, -0.3, -2.2])), tuple(h + np.array([0.0, 0.1, 0.0])), 58)
+            dl = wd.DESK_LOCAL
+            return Camera(tuple(R((-wd.RX + 2.7, 2.35, dl[2] + 3.2 - 0.3 * e))), tuple(R((-wd.RX + 0.9, 1.05, dl[2]))), 66)
+        if a == "cabin_window":
+            wpos = R(wd.WINDOW_LOCAL)
+            if len(mem) > 1 and close:
+                t = mem[1].focus(local)
+                return Camera(tuple(wpos + np.array([0.05, 0.0, -0.6])), tuple(t + np.array([0.0, 0.5, 0.0])), 34 - 4 * e)
+            if close:
+                return Camera(tuple(h + np.array([0.6, 0.2, 1.0])), tuple(h + np.array([0.0, 0.0, 0.0])), 48)
+            return Camera(tuple(wpos + np.array([1.4 - 0.2 * e, 0.15, -2.8])), tuple(wpos + np.array([-0.2, -0.15, 0.0])), 56)
+        if a == "cabin_door":
+            d = R(wd.DOOR_LOCAL + np.array([0.0, 1.2, 0.0]))
+            if close:
+                return Camera(tuple(d + np.array([0.3, 0.1, 1.6 - 0.4 * e])), tuple(d), 48)
+            return Camera(tuple(R((-1.8 + 0.3 * e, 1.8, 2.3))), tuple(d + np.array([0.0, -0.2, 0.0])), 58)
+        # bunk
+        if close:
+            return Camera(tuple(h + np.array([-1.1, 0.7, 0.3])), tuple(h), 50)
+        return Camera(tuple(R((-1.5, 2.1, 2.2))), tuple(h + np.array([0.0, -0.2, -0.3])), 60)
 
     @staticmethod
     def _street_camera(ps, shot: str, u: float, local: float):

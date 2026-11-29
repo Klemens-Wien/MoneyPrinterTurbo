@@ -123,6 +123,18 @@ SETTINGS: dict[str, Setting] = {
                              "(big city) the crossroads with traffic lights and crosswalks", clear_radius=0.0),
     "city_home": Setting("city_home", (1596.0, -1509.5), "x", -1500.0, 0.25,
                          "(big city) the sidewalk in front of the narrator's front door", clear_radius=0.0),
+    "wild_road": Setting("wild_road", (-1500.0, -1540.0), "z", -1500.0, 3.14,
+                         "(wilderness) the dirt road through the pines, the gate with warning signs", clear_radius=0.0),
+    "wild_clearing": Setting("wild_clearing", (-1500.0, -1500.0), "z", -1500.0, 3.14,
+                             "(wilderness) the clearing with the log cabin, radio mast and lookout tower",
+                             clear_radius=0.0),
+    "wild_tower": Setting("wild_tower", (-1522.0, -1504.0), "z", -1500.0, 3.14,
+                          "(wilderness) the old fire lookout tower", clear_radius=0.0),
+    "wild_forest": Setting("wild_forest", (-1476.0, -1468.0), "z", -1500.0, 3.14,
+                           "(wilderness) the trail between the tall pines", clear_radius=0.0),
+    "cabin": Setting("cabin", (-1280.0, -1500.0), "z", -1500.0, 3.14,
+                     "(indoor) inside the ranger station: radio desk, bunk, stove, rules on the wall",
+                     clear_radius=0.0),
     "main_street": Setting("main_street", (-62.0, 7.0), "x", 0.0, 0.45,
                            "the main street of the town, houses on both sides", clear_radius=6.0),
 }
@@ -422,17 +434,19 @@ def build_world(seed: int = 7) -> World:
     obstacles: list = []
     specs = _town(static, rng, obstacles)
     _trees(static, terrain, rng, fields)
-    from . import city, interior, livingroom, skyline, village
+    from . import city, interior, livingroom, skyline, village, wild
 
     sky_static, sky_obstacles = skyline.build_static(seed)
     vil_static, vil_obstacles = village.build_static(seed)
     city_static, city_obstacles = city.build_static(seed)
-    obstacles = [(o[0], o[1], o[2], o[3], -1.0) for o in obstacles] + sky_obstacles + vil_obstacles + city_obstacles
+    wild_static, wild_obstacles = wild.build_static(seed)
+    obstacles = ([(o[0], o[1], o[2], o[3], -1.0) for o in obstacles] + sky_obstacles + vil_obstacles + city_obstacles
+                 + wild_obstacles)
     return World(
         seed=seed,
         terrain=terrain,
         static=np.concatenate([static.build(), interior.build_static(), livingroom.build_static(), sky_static,
-                               vil_static, city_static]),
+                               vil_static, city_static, wild_static]),
         water=_water().build(),
         clouds=_clouds(rng).build(),
         house_specs=specs,

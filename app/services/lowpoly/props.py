@@ -310,6 +310,10 @@ FINN_COLORS = {  # the new kid: red hair, teal hoodie
 }
 
 HERO_VARIANTS = {
+    "ranger": {"skin": hex_color("#e8b98a"), "shirt": hex_color("#6b7a3a"), "pants": hex_color("#8a7a54"),
+               "hair": hex_color("#5a3a20"), "cap": True, "cap_color": hex_color("#3f4a2a")},
+    "old_ranger": {"skin": hex_color("#d8b090"), "shirt": hex_color("#4f5a34"), "pants": hex_color("#6a5e44"),
+                   "hair": hex_color("#c8c8c8"), "cap": True, "cap_color": hex_color("#2f3a22")},
     "dad": {"skin": hex_color("#e8b98a"), "shirt": hex_color("#355c9a"), "pants": hex_color("#3a3a44"),
             "hair": hex_color("#3a2a1e"), "cap": False},
     "mayor": {"skin": hex_color("#f0c8a0"), "shirt": hex_color("#1f2a44"), "pants": hex_color("#1f2a44"),
@@ -332,6 +336,10 @@ def hat_builder() -> MeshBuilder:
     hat.box((0, 1.02, 0), (0.87, 0.13, 0.87), hex_color("#7a2a2a"))  # band
     hat.box((0, 1.51, 0), (0.6, 0.06, 0.5), hex_color("#1a1b20"))  # dent
     return hat
+
+
+TALL_THING_COLORS = {"skin": hex_color("#dcdad2"), "shirt": hex_color("#15151a"), "pants": hex_color("#101014"),
+                     "hair": hex_color("#0c0c10"), "cap": False}
 
 
 MAX_COLORS = {  # the narrator's best friend: green hoodie, dark curly hair
