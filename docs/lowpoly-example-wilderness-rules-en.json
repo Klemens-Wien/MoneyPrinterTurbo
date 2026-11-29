@@ -1,7 +1,7 @@
 {
-  "title": "I Took A Job Guarding Something In The Wilderness. The Last Guard Left These Rules.",
+  "title": "I Took A Job Guarding A Cabin In The Wilderness For 7 Nights. The Last Guard Left Rules.",
   "language": "en",
-  "description": "$4,000 a week. Guard a ranger station deep in the woods. The last guard vanished after 3 years. Rule 1: count the stairs. Rule 2: if there are more, HIDE. 😨",
+  "description": "$4,000. Seven nights alone in a cabin deep in the woods. The last guard vanished. Rule 4: nobody knocks out here. If someone knocks, HIDE. 😨",
   "hashtags": [
     "Shorts",
     "rules",
@@ -13,8 +13,8 @@
   ],
   "question": {
     "text": "What do I do?",
-    "a": "Answer the radio",
-    "b": "Open the door"
+    "a": "Stay under the bed",
+    "b": "Run for the truck"
   },
   "hero": "ranger",
   "note_title": "Station rules",
@@ -50,147 +50,148 @@
   "music_style": "dread",
   "label_style": "speech",
   "duration": [
-    56,
-    84
+    62,
+    88
   ],
   "scenes": [
     {
-      "narration": "Four thousand dollars a week. Just guard a station in the middle of nowhere. Nobody told me what I was *guarding*.",
+      "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "Night six. Something is standing outside my door. And I'm hiding under the bed.",
+      "action": "cabin_hide",
+      "shot": "medium",
+      "variant": "feet",
+      "counter": "NIGHT 6"
+    },
+    {
+      "narration": "Six days ago I took a job. Guard a cabin in the middle of nowhere. Seven nights. Four thousand dollars.",
       "setting": "wild_road",
       "action": "wild_arrive",
       "shot": "medium",
-      "mood": "overcast"
+      "mood": "overcast",
+      "counter": "DAY 1"
     },
     {
-      "narration": "No town for eighty miles. One radio. One road. And a gate with a sign: do not leave after dark.",
-      "setting": "wild_road",
-      "action": "wild_arrive",
-      "shot": "pull_back",
-      "mood": "overcast"
-    },
-    {
-      "narration": "The last guard was here for three years. Then one night he just *vanished*. His boots were still by the door.",
+      "narration": "The last guard lasted three years. Then he just *vanished*. His boots are still by the door.",
       "setting": "wild_clearing",
       "action": "wild_porch",
       "shot": "medium",
-      "mood": "sunset"
+      "mood": "sunset",
+      "counter": "DAY 1"
     },
     {
-      "narration": "He left a paper on the wall. Six rules.",
       "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "He left six rules on the wall.",
       "action": "cabin_note",
       "shot": "medium",
-      "mood": "indoor_lr",
+      "counter": "DAY 1",
       "note": [
-        "Every night at 9, climb the tower. Count the steps. There are 40.",
-        "If there are more steps than yesterday, don't come down. Hide.",
+        "Every night at 9, climb the attic stairs. Count them. There are 10.",
+        "If there are more, don't go up. Hide.",
         "Never answer the radio after midnight.",
-        "Nobody will knock. If someone knocks, it's not someone.",
-        "Don't look out the window when the stove goes out.",
+        "Nobody knocks out here. If someone knocks, hide.",
+        "Never look out the window after the stove goes out.",
         "If you hear my voice, I'm not coming back."
       ]
     },
     {
-      "narration": "Night one. Nine o'clock. I climbed the tower and counted every step. Forty.",
-      "setting": "wild_tower",
-      "action": "wild_stairs",
-      "shot": "medium",
-      "mood": "night",
-      "card": "Night 1"
-    },
-    {
-      "narration": "Night four. Thirty eight. Thirty nine. Forty. Forty *one*.",
-      "setting": "wild_tower",
-      "action": "wild_stairs",
-      "shot": "closeup",
-      "mood": "night",
-      "card": "Night 4"
-    },
-    {
-      "narration": "The extra step wasn't wood. It was soft. And something was standing on the landing above me.",
-      "setting": "wild_tower",
-      "action": "wild_stairs",
-      "shot": "low_angle",
-      "mood": "night",
-      "variant": "thing"
-    },
-    {
-      "narration": "Rule two. Hide. I jumped the railing and crawled behind the woodpile.",
-      "setting": "wild_clearing",
-      "action": "wild_hide",
-      "shot": "closeup",
-      "mood": "night"
-    },
-    {
-      "narration": "Then it came down. Forty one steps. Slowly. And walked right past me.",
-      "setting": "wild_clearing",
-      "action": "wild_hide",
-      "shot": "medium",
-      "mood": "night",
-      "variant": "thing"
-    },
-    {
-      "narration": "At twelve-oh-one, the radio crackled.",
       "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "Night one. Nine o'clock. I counted the attic stairs. Ten.",
+      "action": "cabin_stairs",
+      "shot": "medium",
+      "counter": "NIGHT 1"
+    },
+    {
+      "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "Night two. Twelve-oh-one. The radio.",
       "action": "cabin_radio",
       "shot": "medium",
-      "mood": "indoor_lr",
-      "card": "12:01 AM"
+      "counter": "NIGHT 2"
     },
     {
-      "narration": "Station seven, come in. This is headquarters. Please respond.",
       "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "Station seven, come in. Please respond. We know you're awake.",
       "action": "cabin_radio",
       "shot": "closeup",
-      "mood": "indoor_lr",
       "speaker": "radio",
-      "say": "STATION 7, RESPOND."
+      "say": "WE KNOW YOU'RE AWAKE.",
+      "counter": "NIGHT 2"
     },
     {
-      "narration": "Rule three. Never answer after midnight. Then the stove went out.",
       "setting": "cabin",
-      "action": "cabin_note",
+      "mood": "indoor_lr",
+      "narration": "Night four. Eight. Nine. Ten. *Eleven*.",
+      "action": "cabin_stairs",
       "shot": "closeup",
-      "mood": "indoor_lr"
+      "counter": "NIGHT 4"
     },
     {
-      "narration": "I looked anyway.",
       "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "The eleventh step was soft. And up in the black attic, something opened its eyes.",
+      "action": "cabin_stairs",
+      "shot": "low_angle",
+      "variant": "eyes",
+      "counter": "NIGHT 4"
+    },
+    {
+      "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "Rule two. Hide. I crawled under the bed. Something walked down the stairs. Eleven steps.",
+      "action": "cabin_hide",
+      "shot": "closeup",
+      "counter": "NIGHT 4"
+    },
+    {
+      "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "Night five. The stove went out. Far out in the trees, two little lights were watching the cabin.",
       "action": "cabin_window",
       "shot": "medium",
-      "mood": "indoor_lr",
-      "variant": "thing"
+      "variant": "eyes",
+      "counter": "NIGHT 5"
     },
     {
-      "narration": "It was right outside. Taller than the door. Smiling with a face that didn't fit.",
       "setting": "cabin",
-      "action": "cabin_window",
-      "shot": "closeup",
       "mood": "indoor_lr",
-      "variant": "thing"
-    },
-    {
-      "narration": "Then three knocks. And a voice I had only heard on the radio tapes.",
-      "setting": "cabin",
+      "narration": "Night six. Three knocks.",
       "action": "cabin_door",
       "shot": "closeup",
-      "mood": "indoor_lr"
+      "variant": "feet",
+      "counter": "NIGHT 6"
     },
     {
-      "narration": "Kid, it's me. The guard before you. Let me in. Don't answer the radio, it's not headquarters.",
       "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "Kid, it's me. The guard before you. Open the door. It's in the attic with you.",
       "action": "cabin_door",
       "shot": "medium",
-      "mood": "indoor_lr",
+      "variant": "feet",
       "speaker": "voice",
-      "say": "LET ME IN, KID."
+      "say": "OPEN THE DOOR, KID.",
+      "counter": "NIGHT 6"
     },
     {
-      "narration": "Rule six. If you hear my voice, I'm not coming back. And the radio said: don't open that door. Who do I trust? Tell me.",
       "setting": "cabin",
-      "action": "cabin_radio",
+      "mood": "indoor_lr",
+      "narration": "Rule six. If you hear my voice, I'm not coming back. The shadow under the door hasn't moved. For an hour.",
+      "action": "cabin_hide",
       "shot": "medium",
-      "mood": "indoor_lr"
+      "variant": "feet",
+      "counter": "NIGHT 6"
+    },
+    {
+      "setting": "cabin",
+      "mood": "indoor_lr",
+      "narration": "One more night. The truck keys are on the desk. Do I stay under the bed, or run for the truck? Tell me.",
+      "action": "cabin_hide",
+      "shot": "closeup",
+      "variant": "feet",
+      "counter": "NIGHT 6"
     }
   ]
 }

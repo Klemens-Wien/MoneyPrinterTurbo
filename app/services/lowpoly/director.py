@@ -613,7 +613,7 @@ KRAMPUS_ACTIONS = {"krampus_interview", "bells", "krampus_lane", "krampus_pack",
                    "krampus_leave"}
 
 
-WILD_ACTIONS = {"wild_stairs", "wild_hide", "wild_arrive", "wild_porch", "wild_tower", "wild_forest", "wild_thing", "cabin_note", "cabin_radio",
+WILD_ACTIONS = {"cabin_stairs", "cabin_hide", "wild_stairs", "wild_hide", "wild_arrive", "wild_porch", "wild_tower", "wild_forest", "wild_thing", "cabin_note", "cabin_radio",
                 "cabin_window", "cabin_door", "cabin_bunk"}
 CABIN_ACTIONS = {a for a in WILD_ACTIONS if a.startswith("cabin_")}
 
@@ -695,9 +695,39 @@ def _wild_scene(action, duration, lib, rng, hero, scene):
         tpos = W((4.0, 0.0, -24.0))
         return Group([thing(tpos, cabin), Marker(cabin + np.array([0.0, 2.0, 0.0]))], 0), 0.6
     # ------- inside the station
-    deco = [Prop(lib.raw("wild_lantern", wd.lantern_mesh(), material=3), R(wd.LANTERN_LOCAL)),
+    variant = scene.variant if scene is not None else ""
+    deco = [Prop(lib.raw("wild_door_gap", wd.door_gap_mesh(), material=3), R(wd.DOOR_LOCAL + np.array([0.0, 0.02, 0.09])))]
+    if variant == "feet":  # someone is standing right outside the door (you only see the shadow)
+        deco.append(Prop(lib.raw("wild_door_feet", wd.door_feet_mesh()), R(wd.DOOR_LOCAL + np.array([0.0, 0.02, 0.105])),
+                         visible=lambda t: t > 0.8))
+    if variant == "eyes" and action == "cabin_stairs":  # two glints in the black attic hatch
+        deco.append(Prop(lib.raw("wild_eyes", wd.eyes_mesh(), material=3), R(wd.HATCH_LOCAL + np.array([0.0, -0.08, 0.0])),
+                         visible=lambda t: t > 1.2 and (t % 3.1) > 0.15))
+    if variant == "eyes" and action == "cabin_window":  # far out in the dark, between the trees
+        deco.append(Prop(lib.raw("wild_eyes", wd.eyes_mesh(), material=3), R(wd.WINDOW_LOCAL + np.array([0.3, 0.1, 4.5])),
+                         visible=lambda t: (t % 2.7) > 0.12))
+    deco += [Prop(lib.raw("wild_lantern", wd.lantern_mesh(), material=3), R(wd.LANTERN_LOCAL)),
             Prop(lib.raw("wild_radio_glow", wd.radio_glow_mesh(), material=3),
                  R(wd.RADIO_LOCAL + np.array([0.26, 0.12, 0.0])), visible=lambda t: math.sin(t * 6.0) > -0.2)]
+    if action == "cabin_stairs":  # climbing the attic stairs, counting every step
+        run = (wd.STAIR_X1 - wd.STAIR_X0) / wd.STAIR_STEPS
+        rise = wd.RH / wd.STAIR_STEPS
+        zmid = (wd.STAIR_Z0 + wd.STAIR_Z1) / 2
+        start = R((wd.STAIR_X0 - 0.6, 0.0, zmid))
+        d = np.array([run, rise, 0.0])
+        d /= np.linalg.norm(d)
+        steps = 5 if variant != "eyes" else 6
+        length = steps * float(np.hypot(run, rise))
+        speed = length / max(duration * 0.85, 1.0)
+        start = start + np.array([0.6, 0.0, 0.0])
+        hero_fig = Figure(hero, start, anim="walk", path=LinePath(start, d, speed))
+        if variant == "eyes":  # frozen on the eleventh step, looking up
+            hero_fig = Figure(hero, start + d * float(np.hypot(run, rise)) * 1.0, anim="look_up",
+                              face_target=R(wd.HATCH_LOCAL))
+        return Group([hero_fig, Marker(R(wd.HATCH_LOCAL))] + deco, 0), 0.4
+    if action == "cabin_hide":  # under the high bunk, staring at the light under the door
+        # first person: we ARE under the bed, so no body is drawn
+        return Group([Marker(R(wd.DOOR_LOCAL + np.array([0.0, 0.3, 0.0])))] + deco, 0), 0.4
     if action == "cabin_note":
         p = R(wd.NOTE_LOCAL + np.array([0.75, -wd.NOTE_LOCAL[1], 1.0]))
         hero_fig = Figure(hero, p, anim="idle", face_target=R(wd.NOTE_LOCAL))
@@ -1575,6 +1605,23 @@ class Director:
             if close:
                 return Camera(tuple(h + np.array([0.6, 0.2, 1.0])), tuple(h + np.array([0.0, 0.0, 0.0])), 48)
             return Camera(tuple(wpos + np.array([1.4 - 0.2 * e, 0.15, -2.8])), tuple(wpos + np.array([-0.2, -0.15, 0.0])), 56)
+        if a == "cabin_stairs":
+            hatch = R(wd.HATCH_LOCAL)
+            if ps.scene.variant == "eyes":  # from below the opening: two glints up in the black attic
+                return Camera(tuple(R((2.4 + 0.1 * e, 1.35, 1.75))), tuple(hatch + np.array([0.0, -0.45, 0.0])), 56 - 10 * e)
+            if low:  # looking up into the black hatch
+                return Camera(tuple(h + np.array([-0.9, -0.1, -0.5])), tuple(hatch + np.array([0.0, -0.2, 0.0])), 52)
+            if close:  # his boots on the steps
+                feet = h - np.array([0.0, 1.4, 0.0])
+                return Camera(tuple(feet + np.array([-1.1, 0.5, -1.5 + 0.3 * e])), tuple(feet + np.array([0.2, 0.1, 0.0])), 48)
+            return Camera(tuple(R((0.2 + 0.3 * e, 1.6, -1.2))), tuple(h + np.array([0.3, -0.1, 0.0])), 58)
+        if a == "cabin_hide":
+            door = R(wd.DOOR_LOCAL + np.array([0.0, 0.35, 0.0]))
+            bx, _, bz = wd.BUNK_LOCAL
+            # first person from under the high bed: bed frame above, floor below, the light under the door
+            eye = R((bx - 0.25, 0.32, bz - 0.25)) + np.array([0.02 * math.sin(local * 1.3), 0.01 * math.sin(local * 2.1), 0.0])
+            gap = R(wd.DOOR_LOCAL + np.array([0.0, 0.3, 0.0]))
+            return Camera(tuple(eye), tuple(gap), (40 if close else 54) - 5 * e)
         if a == "cabin_door":
             d = R(wd.DOOR_LOCAL + np.array([0.0, 1.2, 0.0]))
             if close:

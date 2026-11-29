@@ -36,7 +36,12 @@ LANTERN_LOCAL = np.array([-RX + 0.6, 1.02, 0.45])
 WINDOW_LOCAL = np.array([0.6, 1.55, RZ])  # window in the +z wall
 DOOR_LOCAL = np.array([1.8, 0.0, -RZ])  # door in the -z wall
 NOTE_LOCAL = np.array([-1.2, 1.6, -RZ + 0.03])  # the rules paper pinned on the -z wall
-BUNK_LOCAL = np.array([RX - 0.55, 0.0, 1.4])
+BUNK_LOCAL = np.array([RX - 0.6, 0.0, 0.6])  # a high bunk: you can hide underneath
+BUNK_TOP = 1.05
+STAIR_X0, STAIR_X1 = 1.5, 4.1  # attic stairs along the +z wall, rising towards +x
+STAIR_Z0, STAIR_Z1 = 2.3, RZ - 0.05
+STAIR_STEPS = 10
+HATCH_LOCAL = np.array([3.6, RH + 0.9, (STAIR_Z0 + STAIR_Z1) / 2])  # inside the dark attic, above the opening
 
 FLOOR = hex_color("#3e4a2a")
 MOSS = hex_color("#4f6a34")
@@ -256,9 +261,19 @@ def _interior(mb: MeshBuilder, rng):
         mb.box_min((-RX - t, -0.2, -RZ - t), (RX + t, 0.0, RZ + t), hex_color("#7a5a3c"))  # floor
         for z in np.arange(-RZ, RZ, 0.32):
             mb.box_min((-RX, 0.0, z), (RX, 0.01, z + 0.025), hex_color("#5e4430"))
-        mb.box_min((-RX - t, RH, -RZ - t), (RX + t, RH + t, RZ + t), hex_color("#5a3e28"))  # ceiling
-        for x in np.arange(-RX + 0.6, RX, 1.4):  # ceiling beams
-            mb.box((x, RH - 0.12, 0), (0.22, 0.24, 2 * RZ), hex_color("#4a3020"))
+        # ceiling with an opening above the attic stairs; above it: the pitch-black attic
+        ox0 = STAIR_X0 - 0.1
+        mb.box_min((-RX - t, RH, -RZ - t), (RX + t, RH + t, STAIR_Z0), hex_color("#5a3e28"))
+        mb.box_min((-RX - t, RH, STAIR_Z0), (ox0, RH + t, RZ + t), hex_color("#5a3e28"))
+        attic = hex_color("#040306")
+        mb.box_min((ox0, RH + 2.4, STAIR_Z0), (RX + t, RH + 2.6, RZ + t), attic)
+        mb.box_min((ox0 - 0.05, RH, STAIR_Z0 - 0.05), (RX + t, RH + 2.4, STAIR_Z0), attic)
+        mb.box_min((ox0 - 0.05, RH, STAIR_Z0), (ox0, RH + 2.4, RZ + t), attic)
+        mb.box_min((ox0, RH, RZ), (RX + t, RH + 2.4, RZ + t), attic)
+        mb.box_min((RX, RH, STAIR_Z0), (RX + t, RH + 2.4, RZ + t), attic)
+        for x in np.arange(-RX + 0.6, RX, 1.4):  # ceiling beams (they stop at the opening)
+            z1 = STAIR_Z0 if x > ox0 else RZ
+            mb.box_min((x - 0.11, RH - 0.24, -RZ), (x + 0.11, RH, z1), hex_color("#4a3020"))
         # log walls (horizontal bands); openings for the window (+z) and door (-z)
         y, k = 0.0, 0
         while y < RH:
@@ -331,14 +346,33 @@ def _interior(mb: MeshBuilder, rng):
         mb.box((nx, ny + 0.36, -RZ + 0.05), (0.05, 0.05, 0.02), hex_color("#c0392b"))  # pin
         # bunk bed with blanket, wood stove with pipe, shelves with cans, jacket on a hook
         bx, _, bz = BUNK_LOCAL
-        mb.box((bx, 0.45, bz), (0.95, 0.3, 2.0), hex_color("#5a3e28"))
-        mb.box((bx, 0.65, bz), (0.85, 0.12, 1.9), hex_color("#b8b0a0"))
-        mb.box((bx - 0.05, 0.73, bz - 0.2), (0.8, 0.06, 1.2), hex_color("#7a2a2a"))
-        mb.box((bx, 0.75, bz + 0.75), (0.6, 0.12, 0.35), hex_color("#e8e2d0"))
+        bt = BUNK_TOP
+        mb.box((bx, bt, bz), (1.0, 0.18, 2.0), hex_color("#5a3e28"))
+        for sx in (-0.45, 0.45):
+            for sz in (-0.95, 0.95):
+                mb.box((bx + sx, bt / 2, bz + sz), (0.1, bt, 0.1), hex_color("#4a3020"))
+        mb.box((bx, bt + 0.15, bz), (0.9, 0.14, 1.9), hex_color("#b8b0a0"))
+        mb.box((bx - 0.05, bt + 0.24, bz - 0.2), (0.85, 0.06, 1.2), hex_color("#7a2a2a"))
+        mb.box((bx - 0.05, bt + 0.1, bz - 0.2), (0.88, 0.5, 0.04), hex_color("#7a2a2a"))  # blanket hangs down
+        mb.box((bx, bt + 0.27, bz + 0.75), (0.6, 0.12, 0.35), hex_color("#e8e2d0"))
+        # attic stairs and the black hatch above them
+        run = (STAIR_X1 - STAIR_X0) / STAIR_STEPS
+        rise = RH / STAIR_STEPS
+        for k in range(STAIR_STEPS):
+            x0 = STAIR_X0 + k * run
+            mb.box_min((x0, (k + 1) * rise - 0.06, STAIR_Z0), (x0 + run + 0.02, (k + 1) * rise, STAIR_Z1),
+                       hex_color("#8a6a48"))
+            mb.box_min((x0, 0.0, STAIR_Z0 + 0.05), (x0 + 0.05, (k + 1) * rise - 0.06, STAIR_Z0 + 0.1),
+                       hex_color("#4a3020"))
+        for k in range(0, STAIR_STEPS, 2):  # banister posts
+            x0 = STAIR_X0 + k * run
+            mb.box((x0, (k + 1) * rise + 0.45, STAIR_Z0 + 0.03), (0.05, 0.9, 0.05), hex_color("#5a3e28"))
+        hx, _, hz = HATCH_LOCAL
+        mb.box_min((ox0 - 0.08, RH - 0.06, STAIR_Z0 - 0.08), (RX, RH, STAIR_Z0), hex_color("#3a2818"))  # hatch frame
         mb.box((RX - 0.55, 0.45, -1.9), (0.7, 0.9, 0.7), hex_color("#2a2a2e"))  # stove
         mb.box((RX - 0.55, 0.55, -1.54), (0.4, 0.3, 0.02), hex_color("#ff7a2a"))  # fire glow
         mb.cylinder((RX - 0.55, 1.9, -1.9), 0.12, 2.0, hex_color("#2a2a2e"), segments=8)
-        for k, y in enumerate((1.3, 1.75)):
+        for k, y in enumerate((1.95, 2.35)):
             mb.box((RX - 0.15, y, -0.4), (0.3, 0.05, 1.4), hex_color("#5a3e28"))
             for i in range(5):
                 mb.cylinder((RX - 0.15, y + 0.1, -0.9 + i * 0.25), 0.07, 0.17,
@@ -435,4 +469,27 @@ def radio_glow_mesh() -> np.ndarray:
 def lantern_mesh() -> np.ndarray:
     mb = MeshBuilder()
     mb.box((0, 0, 0), (0.18, 0.26, 0.18), hex_color("#ffc46a"))
+    return mb.build()
+
+
+def door_gap_mesh() -> np.ndarray:
+    """Warm light leaking under the front door (from the porch lantern)."""
+    mb = MeshBuilder()
+    mb.box((0.0, 0.0, 0.0), (1.0, 0.035, 0.02), hex_color("#ffcf7a"))
+    return mb.build()
+
+
+def door_feet_mesh() -> np.ndarray:
+    """Two shadows in the light under the door: someone is standing right outside."""
+    mb = MeshBuilder()
+    for x in (-0.2, 0.18):
+        mb.box((x, 0.0, 0.0), (0.2, 0.04, 0.03), hex_color("#050406"))
+    return mb.build()
+
+
+def eyes_mesh() -> np.ndarray:
+    """Two tiny glints in the dark (the only thing you ever see of it)."""
+    mb = MeshBuilder()
+    for x in (-0.12, 0.12):
+        mb.box((x, 0.0, 0.0), (0.08, 0.04, 0.08), hex_color("#e8f0ff"))
     return mb.build()
