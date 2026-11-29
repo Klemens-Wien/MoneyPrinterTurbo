@@ -1,0 +1,163 @@
+{
+  "title": "In This City, Everyone Has Aura Points. Mine Is -9999.",
+  "language": "en",
+  "description": "Lose aura for EVERYTHING. Trip in public: -1000. Say 'you too' to the waiter: -2000. Lowest aura at noon gets sent to the NPC zone… 💀",
+  "hashtags": [
+    "Shorts",
+    "aura",
+    "brainrot",
+    "inthistown",
+    "funny",
+    "animation"
+  ],
+  "question": {
+    "text": "What's YOUR aura today?",
+    "a": "Positive",
+    "b": "Negative"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "en-US-BrianMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 8,
+      "color": "#ffffff"
+    },
+    "mayor": {
+      "voice": "en-US-GuyNeural",
+      "pitch": "-2Hz",
+      "rate": 6,
+      "color": "#ffd84a"
+    },
+    "max": {
+      "voice": "en-US-RogerNeural",
+      "pitch": "+0Hz",
+      "rate": 8,
+      "color": "#9dff8a"
+    }
+  },
+  "npc_labels": {
+    "default": [
+      "+120",
+      "-40",
+      "+900",
+      "-2000",
+      "+15",
+      "-500",
+      "+3300",
+      "-75",
+      "+64",
+      "-1"
+    ]
+  },
+  "hero_label": "!-9999",
+  "label_scale": 1.5,
+  "max_labels": 6,
+  "music_style": "",
+  "duration": [
+    48,
+    70
+  ],
+  "scenes": [
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "In this city, everyone has aura points floating above their head. Mine is minus nine thousand nine hundred ninety nine.",
+      "action": "crowd",
+      "shot": "medium"
+    },
+    {
+      "setting": "city_crossing",
+      "mood": "day",
+      "narration": "You lose aura for *everything*. Waving back at someone who was waving at somebody else? Minus five hundred.",
+      "action": "duo",
+      "shot": "medium",
+      "hero_label": "!-500"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "Tripping in public? Minus one thousand. Your mom yelling your full name at the store? Minus two thousand.",
+      "action": "walk",
+      "shot": "side_track",
+      "hero_label": "!-3500"
+    },
+    {
+      "setting": "city_crossing",
+      "mood": "day",
+      "narration": "This morning, I was at zero. Then the waiter said: enjoy your meal. And I said: you *too*.",
+      "action": "duo",
+      "shot": "closeup",
+      "hero_label": "!-9999",
+      "say": "ENJOY YOUR MEAL"
+    },
+    {
+      "setting": "city_home",
+      "mood": "day",
+      "narration": "Minus nine thousand nine hundred ninety nine. A new city record. People started taking photos.",
+      "action": "alone",
+      "shot": "closeup",
+      "hero_label": "!-9999",
+      "card": "New record"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Then the mayor showed up. Plus one million aura. He doesn't even blink.",
+      "action": "mayor_speech",
+      "shot": "medium",
+      "reply": "+1,000,000"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Whoever has the lowest aura at noon gets sent to the NPC zone. Forever.",
+      "action": "mayor_speech",
+      "shot": "closeup",
+      "reply": "+1,000,000",
+      "speaker": "mayor",
+      "card": "11:59"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Everyone panicked. People started doing pushups. Somebody tried to moonwalk.",
+      "action": "celebrate",
+      "shot": "medium"
+    },
+    {
+      "setting": "city_crossing",
+      "mood": "day",
+      "narration": "Bro. Do something. Anything. You have one minute.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "max",
+      "speaker": "max",
+      "hero_label": "!-9999",
+      "say": "DO SOMETHING!"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "So I did the only thing I could think of. I looked at the mayor. And I said absolutely *nothing*.",
+      "action": "mayor_speech",
+      "shot": "low_angle",
+      "reply": "+1,000,000"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Silence. The whole square. Then my number started going up. Plus one *million*.",
+      "action": "crowd",
+      "shot": "low_angle",
+      "hero_label": "+1,000,000"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Turns out the most aura thing you can do is not care about aura. What's your aura today? Comment it.",
+      "action": "crowd",
+      "shot": "medium",
+      "hero_label": "+1,000,000"
+    }
+  ]
+}
