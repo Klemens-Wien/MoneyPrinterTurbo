@@ -149,8 +149,8 @@
     {
       "narration": "Rule three. Never answer after midnight. Then the stove went out.",
       "setting": "cabin",
-      "action": "cabin_bunk",
-      "shot": "medium",
+      "action": "cabin_note",
+      "shot": "closeup",
       "mood": "indoor_lr"
     },
     {
@@ -190,8 +190,7 @@
       "setting": "cabin",
       "action": "cabin_radio",
       "shot": "medium",
-      "mood": "indoor_lr",
-      "say": "DON'T OPEN THAT DOOR."
+      "mood": "indoor_lr"
     }
   ]
 }
