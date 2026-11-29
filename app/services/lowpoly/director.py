@@ -1401,6 +1401,8 @@ class Director:
                 m.label = m.label.lstrip("!")
                 if speech and m.label_style == "hero":
                     m.label_style = "speech_hero"
+            elif scene.npc_label == "-":  # this scene: nobody else gets a label
+                m.label = ""
             elif scene.npc_label.startswith("@") and m.size >= 0.7:  # a named pool, e.g. "@real"
                 pool = npc_labels.get(scene.npc_label[1:]) or []
                 if pool:
