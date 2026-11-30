@@ -672,7 +672,8 @@ def _school_scene(action, duration, lib, rng, hero, scene):
         start = C((1.5, 0.0, -4.5))
         legend = Figure(legend_parts, start, anim="walk", path=LinePath(start, np.array([0.0, 0.0, 1.0]), 1.4,
                                                                         stop_at=9.0))
-        members = [legend, seated(hero, *hero_seat, look=0.5)] + classmates({hero_seat, legend_seat})
+        members = [legend, seated(hero, *hero_seat, look=0.5)] + classmates(
+            {hero_seat, legend_seat}, clear=((1.5, -4.5), (1.5, 6.5)))
         return Group(members, 0), 0.5
     if action == "class_teacher":
         teacher = Figure(lib.figure("teacher"), C((0.6, 0.0, -5.4)), anim="point", heading=0.0, phase=0.2)
@@ -1774,6 +1775,10 @@ class Director:
                 if close:
                     return Camera(tuple(C((2.6, 3.6, 6.1))), tuple(lp - up * 0.3), 26)
                 return Camera(tuple(C((5.5, 3.6, -6.0))), tuple(lp - up * 0.6), 54)
+            if a == "class_react":  # the whole class, from the board or from the back corner
+                if close or wide:
+                    return Camera(tuple(C((8.3, 3.9, 6.0))), tuple(C((-1.0, 0.8, -3.0))), 64)
+                return Camera(tuple(C((8.0 - 0.6 * e, 3.7, -5.9))), tuple(C((-1.5, 0.8, 2.5))), 62)
             if close:  # long lens from the front corner, diagonally over the rows
                 anim_parts = hero_parts
                 hp = head(fig(anim_parts), C((-3.0, 1.8, 5.2)))
