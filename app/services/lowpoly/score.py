@@ -535,7 +535,97 @@ class DreadScore(HorrorScore):
         return (out / (np.max(np.abs(out)) + 1e-9) * 0.9).astype(np.float32)
 
 
-STYLES = {"dread": DreadScore, "horror": HorrorScore, "mystery": MysteryScore, "epic": EpicScore}
+class HypeScore(Score):
+    """Funny / brainrot energy: 128 bpm bouncy beat, wobbly synth bass, plucky lead hook, claps, a record
+    scratch and a sub-drop "boom" at every big moment, and short silences before punchlines."""
+
+    HOOK = [72, 76, 79, 76, 81, 79, 76, 74, 72, 76, 79, 84, 83, 79, 76, 74]
+    PROG = [(60, "maj"), (57, "min"), (53, "maj"), (55, "maj")]
+
+    def _boom(self, buf, t0):
+        n = int(1.4 * SR)
+        x = np.arange(n) / SR
+        f = 55 * np.exp(-x * 1.2) + 28
+        sig = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 2.2)
+        click = self.rng.standard_normal(n) * np.exp(-x * 60) * 0.3
+        _add(buf, t0, np.tanh((sig + click) * 2.5) * 0.55)
+
+    def _scratch(self, buf, t0):
+        n = int(0.35 * SR)
+        x = np.arange(n) / SR
+        noise = self.rng.standard_normal(n)
+        f = 900 + 700 * np.sin(2 * np.pi * 9 * x)
+        tone = np.sin(2 * np.pi * np.cumsum(f) / SR)
+        _add(buf, t0, (noise * 0.25 + tone * 0.5) * np.sin(np.pi * x / x[-1]) * 0.2)
+
+    def render(self) -> np.ndarray:
+        n = self.n
+        buf = np.zeros((n, 2))
+        beat = 60 / 128
+        t0, idx = 0.0, 0
+        while t0 < self.duration:
+            root, q = self.PROG[(idx // 2) % len(self.PROG)]
+            e = self.energy(t0)
+            for b in range(4):
+                tb = t0 + b * beat
+                # four-on-the-floor kick
+                m = int(0.35 * SR)
+                x = np.arange(m) / SR
+                kick = np.sin(2 * np.pi * np.cumsum(50 + 110 * np.exp(-x * 35)) / SR) * np.exp(-x * 9)
+                _add(buf, tb, kick * 0.42)
+                # clap on 2 and 4
+                if b in (1, 3):
+                    m = int(0.25 * SR)
+                    x = np.arange(m) / SR
+                    clap = self.rng.standard_normal(m) * (np.exp(-x * 25) + 0.6 * np.exp(-np.maximum(x - 0.015, 0) * 25))
+                    _add(buf, tb, clap * 0.12)
+                # offbeat open hat
+                m = int(0.12 * SR)
+                x = np.arange(m) / SR
+                hat = np.diff(self.rng.standard_normal(m + 1)) * np.exp(-x * 30)
+                _add(buf, tb + beat / 2, hat * 0.05, pan=0.3)
+                # wobbly synth bass on the offbeats
+                m = int(beat * 0.5 * SR)
+                x = np.arange(m) / SR
+                f = midi_hz(root - 24)
+                wob = 0.5 + 0.5 * np.sin(2 * np.pi * 6 * x)
+                bass = np.sign(np.sin(2 * np.pi * f * x)) * (0.4 + 0.6 * wob) * np.exp(-x * 4)
+                _add(buf, tb + beat / 2, bass * 0.09)
+            # plucky lead hook (eighths), louder when the story is hyped
+            for k in range(8):
+                tk = t0 + k * beat / 2
+                note = self.HOOK[(idx * 8 + k) % len(self.HOOK)]
+                if (idx * 8 + k) % 7 == 6:
+                    continue
+                m = int(0.22 * SR)
+                x = np.arange(m) / SR
+                fq = midi_hz(note)
+                pluck = (np.sin(2 * np.pi * fq * x) + 0.4 * np.sign(np.sin(2 * np.pi * fq * x))) * np.exp(-x * 16)
+                _add(buf, tk, pluck * (0.035 + 0.03 * e), pan=-0.25 if k % 2 else 0.25)
+            # bright chord stab on each bar
+            m = int(0.3 * SR)
+            x = np.arange(m) / SR
+            stab = sum(_saw(midi_hz(nn), m, 6) for nn in _chord(root, q)) * np.exp(-x * 9)
+            _add(buf, t0, stab * 0.03)
+            t0 += beat * 4
+            idx += 1
+        # big moments: a short silence, then boom; a record scratch at every scene change with a jump in energy
+        gate = np.ones(n)
+        for sec in self.sections[1:]:
+            if abs(sec.energy - self.energy(max(0.0, sec.start - 0.5))) > 0.18:
+                self._scratch(buf, max(0.0, sec.start - 0.05))
+        for hit in self.impacts:
+            a, b = int((hit - 0.45) * SR), int(hit * SR)
+            if 0 <= a < b <= n:
+                gate[a:b] = np.linspace(1.0, 0.05, b - a)
+        buf *= gate[:, None]
+        for hit in self.impacts:
+            self._boom(buf, hit)
+        buf = np.tanh(buf * 1.2) / np.tanh(1.2)
+        return (buf / (np.max(np.abs(buf)) + 1e-9) * 0.9).astype(np.float32)
+
+
+STYLES = {"hype": HypeScore, "dread": DreadScore, "horror": HorrorScore, "mystery": MysteryScore, "epic": EpicScore}
 
 
 def write_score(path: str, duration: float, scenes, impacts: list[float], seed: int = 0, style: str = "") -> str:

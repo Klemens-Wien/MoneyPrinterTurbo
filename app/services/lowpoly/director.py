@@ -754,6 +754,34 @@ def _wild_scene(action, duration, lib, rng, hero, scene):
     return Group([hero_fig] + deco, 0), 0.4
 
 
+def _city_life(focus, duration, lib, rng):
+    """Background life for every big-city scene: traffic on the far lanes, people on the sidewalks."""
+    from . import city as cty
+    local_z = focus[2] - cty.CITY[2]
+    near = -1.0 if local_z < 2.0 else 1.0  # the side of the avenue the scene happens on
+    far = -near
+    out: list[Actor] = []
+    x0 = focus[0]
+    for lane_z, direction in ((far * 2.2, 1.0), (far * 5.0, -1.0)):
+        speed = float(rng.uniform(9.0, 12.0))
+        dvec = np.array([direction, 0.0, 0.0])
+        for k in range(4):
+            start = np.array([x0 - direction * (speed * duration / 2 + 25 * k + rng.uniform(0, 8)), 0.0,
+                              cty.CITY[2] + lane_z])
+            key = lib.bus() if (k == 2 and direction > 0) else lib.car(int(rng.integers(1, 6)))
+            out.append(Vehicle(key, LinePath(start, dvec, speed), phase=float(rng.uniform(0, 5))))
+    for k in range(9):  # pedestrians walking along both sidewalks
+        on_near = k < 3
+        zz = cty.CITY[2] + (near if on_near else far) * (cty.AVENUE_HALF + rng.uniform(1.2, 3.8))
+        if on_near and abs(zz - focus[2]) < 3.0:
+            zz += near * 2.5
+        direction = 1.0 if rng.random() < 0.5 else -1.0
+        start = np.array([x0 + rng.uniform(-30, 30), 0.0, zz])
+        out.append(Figure(_npc(lib, rng), start, anim="walk", phase=float(rng.uniform(0, 4)),
+                          path=LinePath(start, np.array([direction, 0.0, 0.0]), float(rng.uniform(1.0, 1.6)))))
+    return out
+
+
 CITY_ACTIONS = {"mayor_speech", "zero_pride", "hat_walk", "hat_storm", "zero_panic", "hat_trial", "hat_talk", "hat_gift"}
 
 
@@ -1114,6 +1142,8 @@ class Director:
             yaw = setting.view_heading + float(rng.uniform(-0.6, 0.6))
             actor, cam_scale = build_actor(scene.action, scene.setting, dur, yaw, scene.mood, self.library, rng,
                                            ground=world.ground, scene=scene)
+            if scene.setting.startswith("city_") and isinstance(actor, Group) and scene.action != "hat_gift":
+                actor.members += _city_life(actor.focus(0.0), dur, self.library, rng)
             target = mood_lib.get(scene.mood)
             flashes = []
             if target.lightning > 0:
@@ -1220,6 +1250,8 @@ class Director:
                                   "doorway", "closet", "watch", "doll_behind", "krampus_lane", "krampus_door",
                                   "lr_upstairs", "lr_two") and \
                     prev not in ("monster", "standoff", "faceoff", "rampage", "street_panic", "doorway", "closet"):
+                hits.append(s.start)
+            elif getattr(s.scene, "boom", False):
                 hits.append(s.start)
             prev = s.scene.action
         return hits
@@ -1650,9 +1682,14 @@ class Director:
             return Camera(tuple(p + f * (3.6 - 0.6 * e) + side * 0.6 + up * 0.2), tuple(p + up * 0.1), 48)
         if shot in ("low_angle", "crane_up"):
             return Camera(tuple(p + f * 5.0 + side * 1.2 - up * 1.0), tuple(p + up * 1.4), 60)
-        if shot in ("aerial_orbit", "pull_back", "top_down"):
-            return Camera(tuple(p + f * (9.0 + 5.0 * e) + side * 3.0 + up * (5.0 + 4.0 * e)), tuple(p), 56)
-        return Camera(tuple(p + f * (7.0 - 1.2 * e) + side * (1.5 * math.sin(u * 2.0)) + up * 0.9), tuple(p - up * 0.3), 54)
+        if shot in ("aerial_orbit", "pull_back", "top_down", "flyover"):  # drone shot over the avenue
+            ang = 0.6 * u
+            orbit = f * math.cos(ang) + side * math.sin(ang)
+            return Camera(tuple(p + orbit * (14.0 + 6.0 * e) + up * (11.0 + 6.0 * e)), tuple(p + up * 0.5), 58)
+        if shot in ("side_track", "player_cam"):  # down the street: buildings and traffic recede behind him
+            along = np.array([-1.0, 0.0, 0.0])  # the partner always stands on the +x side: never shoot through them
+            return Camera(tuple(p + along * (9.0 - 1.5 * e) + f * 1.2 + up * 1.6), tuple(p - along * 6.0 - up * 0.4), 56)
+        return Camera(tuple(p + f * (9.5 - 1.5 * e) + side * (2.0 * math.sin(u * 2.0)) + up * 1.4), tuple(p - up * 0.2), 56)
 
     def _city_camera(self, ps, shot: str, u: float, local: float):
         """Fixed compositions for the Zero City scenes (the man with the hat, the monument, the doorstep)."""

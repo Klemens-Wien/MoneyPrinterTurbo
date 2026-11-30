@@ -64,6 +64,34 @@ def _tower(mb: MeshBuilder, x, z, w, d, h, rng, obstacles, face_dir):
                 mb.box((wx, y, fz), (w / n * 0.55, 1.4, 0.1), WINDOW if lit else GLASS)
         for sx in (-1, 1):
             mb.box((x + sx * (w / 2 + 0.05), y, z), (0.1, 1.3, d - 1.2), WINDOW if rng.random() < 0.25 else GLASS)
+    # street level: shop sign band, entrance door, display shelves
+    sign = BILLBOARD[int(rng.integers(len(BILLBOARD)))]
+    mb.box((x, 3.85, z + face_dir * (d / 2 + 0.12)), (w * 0.8, 0.7, 0.16), sign)
+    mb.box((x, 3.85, z + face_dir * (d / 2 + 0.21)), (w * 0.55, 0.32, 0.03), hex_color("#ffffff"))
+    mb.box((x + w * 0.3, 1.3, z + face_dir * (d / 2 + 0.08)), (1.3, 2.4, 0.08), hex_color("#2a2a30"))
+    for k in range(3):
+        mb.box((x - w * 0.2, 0.7 + k * 0.55, z + face_dir * (d / 2 - 0.25)), (w * 0.4, 0.06, 0.4), hex_color("#e8e2d0"))
+        mb.box((x - w * 0.2 + rng.uniform(-1, 1), 0.85 + k * 0.55, z + face_dir * (d / 2 - 0.25)), (0.3, 0.25, 0.25),
+               BILLBOARD[int(rng.integers(len(BILLBOARD)))])
+    # pilasters at the corners and a ledge every few floors
+    for sx in (-1, 1):
+        mb.box((x + sx * (w / 2 - 0.25), h / 2, z + face_dir * (d / 2 + 0.06)), (0.5, h, 0.12), vary(col, rng, 0.08))
+    for y in np.arange(4.6, h - 2, 9.6):
+        mb.box((x, y, z + face_dir * (d / 2 + 0.1)), (w + 0.2, 0.2, 0.2), vary(col, rng, 0.1))
+    if style == 1:  # residential tower: balconies with railings and plants
+        for k in range(2, int(h / floor_h) - 1, 2):
+            y = k * floor_h
+            for bx in (x - w * 0.25, x + w * 0.25):
+                bz = z + face_dir * (d / 2 + 0.55)
+                mb.box((bx, y, bz), (w * 0.35, 0.12, 1.1), hex_color("#d8d8d8"))
+                mb.box((bx, y + 0.5, bz + face_dir * 0.5), (w * 0.35, 0.08, 0.06), hex_color("#5a5a62"))
+                if rng.random() < 0.4:
+                    mb.icosphere((bx + rng.uniform(-0.8, 0.8), y + 0.4, bz), 0.35, hex_color("#4f9a4a"))
+    for _ in range(int(h / 8)):  # AC units on the facade
+        ay = rng.uniform(6, h - 3)
+        ax = x + rng.uniform(-w / 2 + 1, w / 2 - 1)
+        mb.box((ax, ay, z + face_dir * (d / 2 + 0.3)), (0.9, 0.6, 0.5), hex_color("#cfd2d6"))
+        mb.box((ax, ay, z + face_dir * (d / 2 + 0.56)), (0.6, 0.4, 0.02), hex_color("#7a7e86"))
     # rooftop: parapet, machine room, antenna or water tank
     mb.box((x, h + 0.4, z), (w + 0.3, 0.8, d + 0.3), vary(col, rng, 0.06))
     mb.box((x + rng.uniform(-w / 5, w / 5), h + 1.8, z), (w * 0.35, 2.4, d * 0.35), hex_color("#8a8a90"))
@@ -103,6 +131,58 @@ def _car(mb: MeshBuilder, x, z, rot, rng):
         for wx in (-1.35, 1.35):
             for wz in (-0.95, 0.95):
                 mb.cylinder((wx, 0.42, wz), 0.42, 0.3, hex_color("#1a1a1a"), segments=8, axis="z")
+
+
+def _bus_stop(mb: MeshBuilder, x, z, side):
+    zz = z + side * 0.2
+    mb.box((x, 2.4, zz), (3.6, 0.12, 1.4), hex_color("#2e3138"))  # roof
+    for dx in (-1.7, 1.7):
+        mb.box((x + dx, 1.2, zz + side * 0.6), (0.1, 2.4, 0.1), hex_color("#2e3138"))
+    mb.box((x, 1.3, zz + side * 0.65), (3.4, 1.9, 0.05), GLASS)  # back glass
+    mb.box((x + 1.2, 1.4, zz + side * 0.6), (0.9, 1.5, 0.08), BILLBOARD[1])  # ad panel
+    mb.box((x - 0.5, 0.5, zz + side * 0.35), (2.0, 0.1, 0.45), hex_color("#8a5a34"))  # bench
+    mb.box((x - 2.2, 1.6, zz - side * 0.4), (0.1, 3.2, 0.1), hex_color("#2e3138"))  # sign pole
+    mb.box((x - 2.2, 3.0, zz - side * 0.4), (0.7, 0.7, 0.06), hex_color("#2f6fd6"))
+
+
+def _hydrant(mb, x, z):
+    mb.cylinder((x, 0.45, z), 0.16, 0.7, hex_color("#d63a3a"), segments=8)
+    mb.cylinder((x, 0.85, z), 0.12, 0.15, hex_color("#d63a3a"), segments=8)
+    mb.box((x, 0.55, z), (0.5, 0.1, 0.1), hex_color("#b02a2a"))
+
+
+def _bin(mb, x, z):
+    mb.cylinder((x, 0.5, z), 0.3, 1.0, hex_color("#2f5a3a"), segments=8)
+    mb.cylinder((x, 1.02, z), 0.32, 0.05, hex_color("#1f3a28"), segments=8)
+
+
+def _mailbox(mb, x, z):
+    mb.box((x, 0.55, z), (0.55, 1.1, 0.5), hex_color("#2f5ad6"))
+    mb.box((x, 1.12, z), (0.55, 0.1, 0.5), hex_color("#1f3a9a"))
+
+
+def _bollard(mb, x, z):
+    mb.cylinder((x, 0.45, z), 0.1, 0.9, hex_color("#c9a227"), segments=6)
+
+
+def _food_cart(mb, x, z, rng):
+    mb.box((x, 0.8, z), (2.2, 1.0, 1.1), hex_color("#e8e2d0"))
+    mb.box((x, 1.32, z), (2.3, 0.06, 1.2), hex_color("#b0b0b8"))
+    for dx in (-0.8, 0.8):
+        mb.cylinder((x + dx, 0.28, z + 0.56), 0.26, 0.1, hex_color("#1a1a1a"), segments=8, axis="z")
+    mb.box((x + 0.9, 2.0, z), (0.06, 2.0, 0.06), hex_color("#5a5a62"))
+    mb.cone((x + 0.9, 2.8, z), 1.4, 0.6, BILLBOARD[int(rng.integers(len(BILLBOARD)))], segments=8)
+    mb.box((x, 1.0, z + 0.56), (1.6, 0.4, 0.02), hex_color("#ffd84a"))
+
+
+def _subway(mb, x, z):
+    mb.box_min((x - 1.8, 0.0, z - 3.0), (x + 1.8, 0.1, z + 3.0), hex_color("#2a2a30"))  # stairwell (dark)
+    for sx in (-1, 1):
+        mb.box((x + sx * 1.9, 0.55, z), (0.08, 1.1, 6.0), hex_color("#2f7a4a"))  # green railings
+        mb.box((x + sx * 1.9, 1.1, z), (0.12, 0.08, 6.1), hex_color("#2f7a4a"))
+    for sx in (-1, 1):
+        mb.box((x + sx * 1.9, 1.6, z - 3.0), (0.12, 1.2, 0.12), hex_color("#2f7a4a"))
+        mb.icosphere((x + sx * 1.9, 2.3, z - 3.0), 0.22, hex_color("#5dff8a"))
 
 
 def _tree(mb: MeshBuilder, x, z, rng):
@@ -245,6 +325,36 @@ def build_static(seed: int = 11) -> tuple[np.ndarray, list]:
             for side in (-1, 1):
                 if all(abs(x - c) > 14 for c in (-60, 60)) and abs(x) > 16 and rng.random() < 0.55:
                     _car(mb, float(x), side * (AVENUE_HALF - 1.4), 0.0, rng)
+        for x in np.arange(-250, 251, 46.0):  # bus stops, both sides
+            for side in (-1, 1):
+                xs = x + (11.0 if side > 0 else 0.0)
+                if all(abs(xs - c) > 14 for c in (-60, 60)) and abs(xs) > 38 and abs(xs - HOME_LOCAL[0]) > 6:
+                    _bus_stop(mb, float(xs), side * (AVENUE_HALF + 3.2), side)
+                    local_obs.append((float(xs), side * (AVENUE_HALF + 3.2), 2.4, 2.6, -1.0))
+        for x in np.arange(-264, 265, 15.0):  # hydrants, bins, mailboxes, bollards
+            for side in (-1, 1):
+                if all(abs(x - c) > 11 for c in (-60, 60)) and abs(x - HOME_LOCAL[0]) > 3:
+                    zc = side * (AVENUE_HALF + 0.7)
+                    k = int(abs(x) / 15) % 4
+                    if k == 0:
+                        _hydrant(mb, float(x) + 2.0, zc)
+                    elif k == 1:
+                        _bin(mb, float(x) + 2.0, zc)
+                    elif k == 2:
+                        _mailbox(mb, float(x) + 2.0, zc)
+                    else:
+                        _bollard(mb, float(x) + 2.0, zc)
+                        _bollard(mb, float(x) + 3.0, zc)
+        for x, side in ((-48.0, 1), (40.0, -1), (128.0, 1), (-140.0, -1)):  # food carts
+            _food_cart(mb, x, side * (AVENUE_HALF + 2.6), rng)
+        _subway(mb, -24.0, AVENUE_HALF + WALK + 6.0)
+        # manhole covers and a few road arrows
+        for x in np.arange(-240, 241, 37.0):
+            mb.cylinder((float(x), 0.032, 3.0), 0.45, 0.01, hex_color("#2a2c33"), segments=10)
+        for x in np.arange(-230, 231, 55.0):
+            for zl, dr in ((-2.0, 1), (2.0, -1)):
+                mb.box((float(x), 0.033, zl), (1.6, 0.01, 0.18), LANE)
+                mb.box((float(x) + dr * 0.8, 0.033, zl), (0.4, 0.01, 0.6), LANE)
         for x in np.arange(-268, 270, 24.0):  # sidewalk trees on the south side
             if all(abs(x - c) > 12 for c in (-60, 60)) and abs(x - HOME_LOCAL[0]) > 4:
                 _tree(mb, float(x), -(AVENUE_HALF + 2.6), rng)
