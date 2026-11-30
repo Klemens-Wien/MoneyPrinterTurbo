@@ -715,7 +715,7 @@ def _school_scene(action, duration, lib, rng, hero, scene):
         hand = stand + up * 2.35 + fw * 0.15 - side * 0.65
         flight = 1.5
         if variant == "hero_miss":  # way off: hits the wall above the board and drops to the floor
-            target = C((2.5, 3.2, -sc.CZ + 0.3))
+            target = C((-5.0, 3.5, -sc.CZ + 0.25))  # the wall clock
             ball = Projectile(lib.raw("paper_ball", sc.paper_ball_mesh()), hand, target, t_rel, t_rel + flight,
                               height=0.6, end="miss", radius=0.075)
         else:
@@ -1772,13 +1772,9 @@ class Director:
                 return Camera(tuple(C((1.5, 3.9, 0.5 + 0.4 * e))), tuple(tp - up * 0.4), 50)
             if a == "class_newkid":
                 lp = head(fig(legend_parts), C((1.5, 2.0, 0.0)))
-                if close:
-                    return Camera(tuple(C((2.6, 3.6, 6.1))), tuple(lp - up * 0.3), 26)
-                return Camera(tuple(C((5.5, 3.6, -6.0))), tuple(lp - up * 0.6), 54)
+                return Camera(tuple(C((2.4, 3.7, 6.1))), tuple(lp - up * 0.3), 24 if close else 32)
             if a == "class_react":  # the whole class, from the board or from the back corner
-                if close or wide:
-                    return Camera(tuple(C((8.3, 3.9, 6.0))), tuple(C((-1.0, 0.8, -3.0))), 64)
-                return Camera(tuple(C((8.0 - 0.6 * e, 3.7, -5.9))), tuple(C((-1.5, 0.8, 2.5))), 62)
+                return Camera(tuple(C((8.0 - 0.8 * e, 3.8, -5.9))), tuple(C((-1.5, 0.8, 2.5))), 62)
             if close:  # long lens from the front corner, diagonally over the rows
                 anim_parts = hero_parts
                 hp = head(fig(anim_parts), C((-3.0, 1.8, 5.2)))
@@ -1805,8 +1801,8 @@ class Director:
             # follow the ball from the side, then settle on where it lands
             land = ball.position(ball.t1 + 0.6)
             k = min(1.0, max(0.0, (local - ball.t0) / max(ball.t1 - ball.t0, 0.1)))
-            look = bp if k < 1.0 else land + up * 0.25
-            eye = look + (np.array([-1.8, 1.3, 1.8]) if (k < 1.0 or ball.end == "in") else np.array([-2.6, 1.6, 3.4]))
+            look = bp if k < 1.0 else (land + up * 0.25 if ball.end == "in" else np.asarray(ball.p1, float))
+            eye = look + (np.array([-1.8, 1.3, 1.8]) if ball.end == "in" else np.array([1.8, 0.4, 4.2]))
             eye = np.minimum(np.maximum(eye, sc.CLASS_MIN), sc.CLASS_MAX)
             eye[1] = min(max(eye[1], sc.SCHOOL[1] + 2.7), sc.SCHOOL[1] + sc.CH - 0.3)
             return Camera(tuple(eye), tuple(look), 54)
