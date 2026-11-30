@@ -19,6 +19,7 @@ from .actors import (
     LinePath,
     Midpoint,
     Monster,
+    Projectile,
     Prop,
     Vehicle,
 )
@@ -27,6 +28,7 @@ from .mesh import translate
 from .renderer import Camera, Draw
 from .storyboard import Scene, Storyboard
 from . import interior, livingroom, skyline
+from . import school as school_mod
 from . import wild as wild_mod
 from .world import HOME_POS, SETTINGS, World
 
@@ -409,6 +411,9 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
     if setting_name == "bedroom" or action in INTERIOR_ACTIONS:
         return _bedroom_scene(action, duration, lib, rng, hero)
 
+    if action in SCHOOL_ACTIONS:
+        return _school_scene(action, duration, lib, rng, hero, scene)
+
     if action in WILD_ACTIONS:
         return _wild_scene(action, duration, lib, rng, hero, scene)
 
@@ -611,6 +616,169 @@ def _skyline_scene(action, setting_name, stage, duration, yaw, mood, lib, rng, h
 
 KRAMPUS_ACTIONS = {"krampus_interview", "bells", "krampus_lane", "krampus_pack", "krampus_window", "krampus_chase", "krampus_door",
                    "krampus_leave"}
+
+
+SCHOOL_ACTIONS = {"class_intro", "class_legend", "class_throw", "class_react", "class_teacher", "class_newkid",
+                  "gym_crowd", "gym_shot", "gym_react"}
+SCHOOL_TRACKED = {"class_throw", "gym_shot"}  # one continuous camera that follows the ball
+
+
+def _school_scene(action, duration, lib, rng, hero, scene):
+    from . import school as sc
+    C, G = sc.classroom, sc.gym
+    variant = scene.variant if scene is not None else ""
+    legend_parts = lib.figure("legend")
+    up = np.array([0.0, 1.0, 0.0])
+    seat_y = 0.47 - 0.95 + 0.04
+
+    def seated(parts, x, z, look=0.0, phase=0.0, anim="sit"):
+        return Figure(parts, C((x, seat_y if anim == "sit" else 0.0, z + 0.62)), anim=anim, heading=math.pi,
+                      look_turn=look, phase=phase)
+
+    def seg_dist(px, pz, a, b):
+        ax, az, bx, bz = a[0], a[1], b[0], b[1]
+        vx, vz = bx - ax, bz - az
+        k = max(0.0, min(1.0, ((px - ax) * vx + (pz - az) * vz) / max(vx * vx + vz * vz, 1e-6)))
+        return math.hypot(px - (ax + k * vx), pz - (az + k * vz))
+
+    def classmates(skip, anim="sit", clear=None, near=None):
+        """clear: ((x0, z0), (x1, z1)) keep a free line of sight; near: (x, z, r) keep room around someone."""
+        out = []
+        for zr in sc.DESK_ROWS:
+            for xc in sc.DESK_COLS:
+                if (xc, zr) in skip or rng.random() < 0.3:
+                    continue
+                if clear is not None and seg_dist(xc, zr + 0.62, *clear) < 1.5:
+                    continue
+                if near is not None and math.hypot(xc - near[0], zr + 0.62 - near[1]) < near[2]:
+                    continue
+                if anim == "sit":
+                    out.append(seated(_npc(lib, rng), xc, zr, look=float(rng.uniform(-0.3, 0.3)),
+                                      phase=float(rng.uniform(0, 5))))
+                else:  # standing next to the desk, cheering
+                    out.append(Figure(_npc(lib, rng), C((xc + 0.65, 0.0, zr + 0.6)), anim="cheer",
+                                      heading=math.pi + float(rng.uniform(-0.6, 0.6)), phase=float(rng.uniform(0, 3))))
+        return out
+
+    hero_seat = (sc.BACK_SEAT[0], sc.DESK_ROWS[-1])
+    legend_seat = (sc.LEGEND_SEAT[0], sc.DESK_ROWS[-1])
+    teacher = Figure(lib.figure("teacher"), C((0.6, 0.0, -5.4)), anim="talk", heading=0.0, phase=0.5)
+    if action == "class_intro":
+        members = [seated(hero, *hero_seat, look=0.3), teacher] + classmates({hero_seat, legend_seat})
+        if variant == "with_legend":
+            members.append(seated(legend_parts, *legend_seat, look=-0.2))
+        return Group(members, 0), 0.5
+    if action == "class_newkid":  # the new kid walks down the aisle to the empty seat in the last row
+        start = C((1.5, 0.0, -4.5))
+        legend = Figure(legend_parts, start, anim="walk", path=LinePath(start, np.array([0.0, 0.0, 1.0]), 1.4,
+                                                                        stop_at=9.0))
+        members = [legend, seated(hero, *hero_seat, look=0.5)] + classmates({hero_seat, legend_seat})
+        return Group(members, 0), 0.5
+    if action == "class_teacher":
+        teacher = Figure(lib.figure("teacher"), C((0.6, 0.0, -5.4)), anim="point", heading=0.0, phase=0.2)
+        members = [teacher, seated(hero, *hero_seat), seated(legend_parts, *legend_seat)] + \
+            classmates({hero_seat, legend_seat})
+        return Group(members, 0), 0.5
+    if action == "class_react":
+        members = [Figure(hero, C((hero_seat[0] + 0.65, 0.0, hero_seat[1] + 0.6)), anim="cheer", heading=math.pi)]
+        members.append(seated(legend_parts, *legend_seat, look=0.0))
+        members += classmates({hero_seat, legend_seat}, anim="cheer")
+        members.append(Figure(lib.figure("teacher"), C((0.6, 0.0, -5.4)), anim="panic", heading=0.0))
+        return Group(members, 0), 0.5
+    if action in ("class_legend", "class_throw"):
+        thrower_is_legend = variant.startswith("legend")
+        src = sc.LEGEND_SEAT if thrower_is_legend else sc.BACK_SEAT
+        line = ((src[0], src[2] + 0.62), (sc.TRASH[0], sc.TRASH[2]))
+        if variant == "hero_miss":
+            line = ((src[0], src[2] + 0.62), (2.5, -sc.CZ))
+        members = [seated(hero, *hero_seat, look=0.0), teacher] + classmates(
+            {hero_seat, legend_seat}, clear=line, near=(src[0], src[2] + 0.62, 3.6))
+        if variant.startswith("legend") or variant == "with_legend":
+            members.append(seated(legend_parts, *legend_seat))
+        if action == "class_legend":
+            members.insert(0, Marker(C(sc.TRASH + np.array([0.0, 0.6, 0.0]))))
+            return Group(members, 0), 0.5
+        # the thrower stands in the aisle next to their desk
+        sx, sz = legend_seat if thrower_is_legend else hero_seat
+        stand = C((sx + 1.5 * (-1 if thrower_is_legend else 1), 0.0, sz + 0.9))
+        trash = C(sc.TRASH)
+        rel = trash - stand
+        heading = math.atan2(rel[0], rel[2])
+        if variant == "legend_hit":  # over the shoulder: he looks at the window, not at the trash can
+            heading = math.pi / 2
+        t_rel = duration * 0.42
+        thrower = Figure(legend_parts if thrower_is_legend else hero, stand, anim="throw", heading=heading,
+                         throw_at=t_rel)
+        fw = np.array([math.sin(heading), 0.0, math.cos(heading)])
+        side = np.array([fw[2], 0.0, -fw[0]])
+        hand = stand + up * 2.35 + fw * 0.15 - side * 0.65
+        flight = 1.5
+        if variant == "hero_miss":  # way off: hits the wall above the board and drops to the floor
+            target = C((2.5, 3.2, -sc.CZ + 0.3))
+            ball = Projectile(lib.raw("paper_ball", sc.paper_ball_mesh()), hand, target, t_rel, t_rel + flight,
+                              height=0.6, end="miss", radius=0.075)
+        else:
+            target = trash + up * (sc.TRASH_TOP + 0.05)
+            ball = Projectile(lib.raw("paper_ball", sc.paper_ball_mesh()), hand, target, t_rel, t_rel + flight,
+                              height=1.1, end="in", floor=0.25, radius=0.075)
+        if thrower_is_legend:
+            members = [m for m in members if not (isinstance(m, Figure) and m.parts == legend_parts)]
+        else:
+            members = [m for m in members if not (isinstance(m, Figure) and m.parts == hero)]
+        return Group([thrower, ball] + members, 0), 0.5
+    # ---------------- gym
+    def bleachers(n_rows=6, anim="sit"):
+        out = []
+        for r in range(n_rows):
+            z = -sc.GZ + 0.5 + r * 0.8 + 0.35
+            top = 0.45 + r * 0.45 + 0.06
+            for x in np.arange(-sc.GX + 3.6, sc.GX - 3.0, 1.15):
+                if rng.random() < 0.18:
+                    continue
+                xx = float(x + rng.uniform(-0.15, 0.15))
+                if anim == "sit":
+                    out.append(Figure(_npc(lib, rng), G((xx, top - 0.95 + 0.47, z)), anim="sit", heading=0.0,
+                                      look_turn=float(rng.uniform(-0.3, 0.3)), phase=float(rng.uniform(0, 5))))
+                else:
+                    out.append(Figure(_npc(lib, rng), G((xx, top, z)), anim="cheer", heading=0.0,
+                                      phase=float(rng.uniform(0, 3))))
+        return out
+
+    principal = Figure(lib.figure("principal"), G((-1.5, 0.0, 1.2)), anim="talk", heading=math.pi * 0.9, phase=0.3)
+    if action == "gym_crowd":
+        members = [principal, Figure(legend_parts, G((0.6, 0.0, 1.6)), anim="idle", heading=math.pi),
+                   Figure(hero, G((1.6, 0.0, 2.2)), anim="idle", heading=math.pi * 0.9)] + bleachers()
+        return Group(members, 0), 0.5
+    if action == "gym_react":
+        members = [Figure(legend_parts, G((sc.GX - 6.0, 0.0, 0.5)), anim="idle", heading=-math.pi / 2),
+                   Figure(hero, G((sc.GX - 6.0, 0.0, -1.0)), anim="cheer", heading=-math.pi / 2)]
+        for k in range(16):  # students storming the court
+            start = G((float(rng.uniform(-8, 4)), 0.0, float(rng.uniform(-5.5, -3.5))))
+            d = G((sc.GX - 6.0, 0.0, 0.0)) - start
+            d[1] = 0.0
+            d /= np.linalg.norm(d)
+            members.append(Figure(_npc(lib, rng), start, anim="run", phase=float(rng.uniform(0, 3)),
+                                  path=LinePath(start, d, float(rng.uniform(3.0, 4.5)), stop_at=float(np.linalg.norm(
+                                      G((sc.GX - 6.0, 0.0, 0.0)) - start)) - 1.5 - k * 0.1)))
+        members += bleachers(anim="cheer")
+        return Group(members, 0), 0.5
+    # gym_shot: a half-court shot at the +x hoop
+    shooter_parts = hero if variant == "hero_open" else legend_parts
+    stand = G((0.0, 0.0, 0.0))
+    t_rel = duration * (0.55 if variant == "hero_open" else 0.4)
+    shooter = Figure(shooter_parts, stand, anim="shoot", heading=math.pi / 2, throw_at=t_rel)
+    rim = G(sc.HOOP)
+    hand = stand + up * 2.55 + np.array([0.25, 0.0, 0.0])
+    flight = 1.9
+    end = "in"
+    if variant == "hero_open":  # cliffhanger: the video ends while the ball is still in the air
+        flight = duration * 0.9
+    ball = Projectile(lib.raw("basketball", sc.basketball_mesh()), hand, rim + up * 0.15, t_rel, t_rel + flight,
+                      height=4.2, end=end, radius=0.13)
+    members = [shooter, ball] + bleachers()
+    if variant == "hero_open":
+        members.append(Figure(legend_parts, G((-0.6, 0.0, -1.8)), anim="idle", heading=math.pi / 2))
+    return Group(members, 0), 0.5
 
 
 WILD_ACTIONS = {"cabin_stairs", "cabin_hide", "wild_stairs", "wild_hide", "wild_arrive", "wild_porch", "wild_tower", "wild_forest", "wild_thing", "cabin_note", "cabin_radio",
@@ -1142,6 +1310,8 @@ class Director:
             yaw = setting.view_heading + float(rng.uniform(-0.6, 0.6))
             actor, cam_scale = build_actor(scene.action, scene.setting, dur, yaw, scene.mood, self.library, rng,
                                            ground=world.ground, scene=scene)
+            if scene.action in SCHOOL_TRACKED:
+                pass
             if scene.setting.startswith("city_") and isinstance(actor, Group) and scene.action != "hat_gift":
                 actor.members += _city_life(actor.focus(0.0), dur, self.library, rng)
             target = mood_lib.get(scene.mood)
@@ -1154,6 +1324,8 @@ class Director:
             self._assign_labels(actor, scene, storyboard)
             planned = PlannedScene(scene, t, t + dur, actor, yaw, cam_scale, prev_mood, target, flashes)
             planned.shots = plan_subshots(scene.shot, yaw, dur, actor, rng, fast_cuts)
+            if scene.action in SCHOOL_TRACKED:  # one continuous shot that follows the ball
+                planned.shots = [(0.0, scene.shot, yaw)]
             if scene.action == "faceoff":  # only the low angle keeps the giant and the narrator in one frame
                 planned.shots = [(s0, "low_angle", y0 * 0.25 + yaw * 0.75) for s0, _, y0 in planned.shots]
             self.scenes.append(planned)
@@ -1195,6 +1367,13 @@ class Director:
                 out.append((t0 + d * 0.12, "creak"))
                 out.append((t0 + d * 0.4, "whisper"))
             members = s.actor.members if isinstance(s.actor, Group) else [s.actor]
+            for m in members:
+                if isinstance(m, Projectile):
+                    out.append((t0 + m.t0, "toss"))
+                    if t0 + m.t1 < s.end:
+                        out.append((t0 + m.t1, "swish" if m.end == "in" else "bounce"))
+            if a in ("class_react", "gym_react"):
+                out.append((t0 + 0.05, "cheer"))
             if a in KRAMPUS_ACTIONS:
                 for k in range(int(d / 1.1)):
                     out.append((t0 + 0.2 + k * 1.1 + float(rng.uniform(-0.1, 0.1)), "bells"))
@@ -1300,6 +1479,7 @@ class Director:
         shot, yaw, u, _ = ps.shot_at(local)
         living = ps.scene.setting == "livingroom" or ps.scene.action in LR_ACTIONS
         cabin = ps.scene.action in CABIN_ACTIONS
+        school = ps.scene.action in SCHOOL_ACTIONS
         indoor = living or cabin or ps.scene.setting == "bedroom" or ps.scene.action in INTERIOR_ACTIONS
         k = min(local / MOOD_BLEND_SECONDS, 1.0)
         mood = mood_lib.blend(ps.mood_from, ps.mood_to, k * k * (3 - 2 * k))
@@ -1309,9 +1489,11 @@ class Director:
             shot, u, local, ps.actor.focus, ps.actor.forward, yaw, ps.scale, ground=self.world.ground,
             look=ps.actor.look.focus if isinstance(ps.actor, Group) and ps.actor.look is not None else None,
             look_ratio=ps.actor.look_ratio if isinstance(ps.actor, Group) else None,
-            obstacles=None if indoor else self._obstacles(ps, local),
+            obstacles=None if (indoor or school) else self._obstacles(ps, local),
             bounds=((livingroom.BOUNDS_MIN, livingroom.BOUNDS_MAX) if living else
                     (wild_mod.ROOM_MIN, wild_mod.ROOM_MAX) if cabin else
+                    (school_mod.CLASS_MIN, school_mod.CLASS_MAX) if school and ps.scene.setting == "classroom" else
+                    (school_mod.GYM_MIN, school_mod.GYM_MAX) if school else
                     (interior.BOUNDS_MIN, interior.BOUNDS_MAX) if indoor else self._cam_bounds(ps)),
         )
         if shot == "pov":
@@ -1330,6 +1512,8 @@ class Director:
             cam = self._twins_camera(shot, u)
         if ps.scene.action == "krampus_interview":
             cam = self._interview_camera(ps, shot, u, local) or cam
+        if school:
+            cam = self._school_camera(ps, shot, u, local) or cam
         if ps.scene.action in WILD_ACTIONS:
             cam = self._wild_camera(ps, shot, u, local) or cam
         if ps.scene.action in CITY_ACTIONS and shot != "pov":
@@ -1404,6 +1588,11 @@ class Director:
                     k = col[0]
                     extras["point_light"] = (pos, (1.15 * k, 0.25 * k, 0.95 * k), rad * 1.1)
                     extras["point_light2"] = (extras["point_light2"][0], (0.15 * tv, 0.8 * tv, 1.25 * tv), 9.0)
+        if school:  # ceiling lights: one warm-white light over the room
+            if ps.scene.setting == "classroom":
+                extras["point_light"] = (school_mod.classroom((0.0, 3.0, 0.0)), (0.55, 0.52, 0.46), 12.0)
+            else:
+                extras["point_light"] = (school_mod.gym((0.0, 7.5, 0.0)), (0.5, 0.48, 0.42), 24.0)
         if ps.scene.action in WILD_ACTIONS and not cabin:
             mem = ps.actor.members if isinstance(ps.actor, Group) else [ps.actor]
             if ps.scene.action == "wild_forest" and mem:  # the flashlight
@@ -1489,7 +1678,8 @@ class Director:
         for ps in self.scenes:
             for i, (st, shot, yaw) in enumerate(list(ps.shots)):
                 if (shot in ("pov", "medium_low") or ps.scene.action in ("faceoff", "krampus_interview")
-                        or ps.scene.action in LR_ACTIONS or ps.scene.action in CITY_ACTIONS):
+                        or ps.scene.action in LR_ACTIONS or ps.scene.action in CITY_ACTIONS
+                        or ps.scene.action in SCHOOL_ACTIONS):
                     # composed on purpose (fixed living-room cameras, POV, the giant face-off)
                     continue
                 end = ps.shots[i + 1][0] if i + 1 < len(ps.shots) else ps.duration
@@ -1542,6 +1732,109 @@ class Director:
         side_sign = 1.0 if np.dot(toward, np.cross(up, across)) >= 0 else -1.0
         eye = mid - across * 2.6 + np.cross(up, across) * side_sign * (6.0 - 1.0 * e) + up * 0.6
         return Camera(tuple(eye), tuple(mid + up * 0.2), 52)
+
+    def _school_camera(self, ps, shot: str, u: float, local: float):
+        """Composed shots for the classroom and the gym; throws get one camera that follows the ball."""
+        from . import school as sc
+        C, G = sc.classroom, sc.gym
+        e = u * u * (3 - 2 * u)
+        a = ps.scene.action
+        mem = ps.actor.members if isinstance(ps.actor, Group) else [ps.actor]
+        close = shot in ("closeup", "dolly_in")
+        low = shot in ("low_angle", "crane_up")
+        wide = shot in ("aerial_orbit", "pull_back", "top_down", "flyover")
+        up = np.array([0.0, 1.0, 0.0])
+        hero_parts = self.library.figure("hero")
+        legend_parts = self.library.figure("legend")
+
+        def fig(parts):
+            return next((m for m in mem if isinstance(m, Figure) and m.parts == parts), None)
+
+        def head(m, fallback):
+            if m is None:
+                return np.asarray(fallback, dtype=np.float64)
+            return m.focus(local) + up * (0.6 if m.anim == "sit" else 0.15)
+
+        if a in ("class_intro", "class_teacher", "class_newkid", "class_react", "class_legend"):
+            # every classroom camera stays above the seated heads (they are 2.3 m tall blocky kids);
+            # "close" shots are long lenses from far away, so nobody ever sits between camera and subject
+            if a == "class_legend":  # from above and behind the narrator, down the room to the far trash can
+                hp = head(fig(hero_parts), C((-3.0, 1.8, 5.2)))
+                trash = C(sc.TRASH + np.array([0.0, 0.5, 0.0]))
+                if close:  # long lens from above his head: far away, tiny, untouched for 20 years
+                    return Camera(tuple(hp + np.array([0.4, 2.1, 0.3])), tuple(trash), 16 - 3 * e)
+                return Camera(tuple(hp + np.array([0.5, 1.9, 0.8 - 0.15 * e])), tuple(trash + up * 0.6), 44)
+            if a == "class_teacher":
+                tp = head(fig(self.library.figure("teacher")), C((0.6, 2.0, -5.4)))
+                if close or low:
+                    return Camera(tuple(C((1.5, 4.0, 2.0))), tuple(tp - up * 0.25), 24 - 2 * e)
+                return Camera(tuple(C((1.5, 3.9, 0.5 + 0.4 * e))), tuple(tp - up * 0.4), 50)
+            if a == "class_newkid":
+                lp = head(fig(legend_parts), C((1.5, 2.0, 0.0)))
+                if close:
+                    return Camera(tuple(C((2.6, 3.6, 6.1))), tuple(lp - up * 0.3), 26)
+                return Camera(tuple(C((5.5, 3.6, -6.0))), tuple(lp - up * 0.6), 54)
+            if close:  # long lens from the front corner, diagonally over the rows
+                anim_parts = hero_parts
+                hp = head(fig(anim_parts), C((-3.0, 1.8, 5.2)))
+                eye = np.minimum(np.maximum(hp + np.array([3.4, 1.7, -7.5]), sc.CLASS_MIN), sc.CLASS_MAX)
+                return Camera(tuple(eye), tuple(hp - up * 0.3), 22 - 2 * e)
+            if low or a == "class_react":  # from the board, over the whole class
+                return Camera(tuple(C((8.0 - 0.6 * e, 3.7, -5.9))), tuple(C((-1.5, 0.8, 2.5))), 62)
+            if wide:
+                return Camera(tuple(C((8.3, 3.9, 6.0))), tuple(C((-1.0, 0.5, -3.0))), 62)
+            return Camera(tuple(C((-8.3 + 0.5 * e, 3.8, 6.0))), tuple(C((1.2, 0.5, -3.2))), 60)
+        if a == "class_throw":
+            thrower = mem[0]
+            ball = next((m for m in mem if isinstance(m, Projectile)), None)
+            tp = thrower.focus(local)
+            if ball is None:
+                return None
+            bp = ball.position(local)
+            if local < ball.t0 - 0.05:  # profile shot from above the thrower's own (empty) desk
+                k = min(1.0, local / max(ball.t0, 0.1))
+                fw = thrower.forward(local)  # from in front of the thrower, above the seated heads
+                eye = tp + fw * 4.2 + up * 2.0
+                eye = np.minimum(np.maximum(eye, sc.CLASS_MIN), sc.CLASS_MAX)
+                return Camera(tuple(eye), tuple(tp - up * 0.2), 58 - 6 * k)
+            # follow the ball from the side, then settle on where it lands
+            land = ball.position(ball.t1 + 0.6)
+            k = min(1.0, max(0.0, (local - ball.t0) / max(ball.t1 - ball.t0, 0.1)))
+            look = bp if k < 1.0 else land + up * 0.25
+            eye = look + (np.array([-1.8, 1.3, 1.8]) if (k < 1.0 or ball.end == "in") else np.array([-2.6, 1.6, 3.4]))
+            eye = np.minimum(np.maximum(eye, sc.CLASS_MIN), sc.CLASS_MAX)
+            eye[1] = min(max(eye[1], sc.SCHOOL[1] + 2.7), sc.SCHOOL[1] + sc.CH - 0.3)
+            return Camera(tuple(eye), tuple(look), 54)
+        if a == "gym_crowd":
+            p = fig(self.library.figure("principal"))
+            pp = p.focus(local) if p else G((-1.5, 1.6, 1.2))
+            if close:
+                return Camera(tuple(pp + np.array([-1.4, 0.4, -4.6 + 0.4 * e])), tuple(pp + up * 0.1), 44)
+            if low:
+                return Camera(tuple(G((-3.0, 0.6, 7.0))), tuple(G((0.0, 2.6, -6.0))), 64)
+            return Camera(tuple(G((-9.0 + 2.0 * e, 3.6, 7.6))), tuple(G((0.0, 1.6, -3.0))), 60)
+        if a == "gym_react":
+            return Camera(tuple(G((sc.GX - 1.5, 4.2, 7.5))), tuple(G((2.0, 1.2, -2.5))), 64)
+        if a == "gym_shot":
+            shooter = mem[0]
+            ball = next((m for m in mem if isinstance(m, Projectile)), None)
+            sp = shooter.focus(local)
+            rim = G(sc.HOOP)
+            if ball is None:
+                return None
+            if local < ball.t0 - 0.05:  # behind the shooter, low: the hoop is tiny and far away
+                k = min(1.0, local / max(ball.t0, 0.1))
+                return Camera(tuple(sp + np.array([-4.6 + 1.0 * k, 0.4, 2.4])), tuple(rim + np.array([0.0, -0.6, 0.0])),
+                              44 - 6 * k)
+            bp = ball.position(local)
+            k = min(1.0, max(0.0, (local - ball.t0) / max(ball.t1 - ball.t0, 0.1)))
+            if k < 1.0:  # follow the ball through the air, the crowd and the hoop in the background
+                eye = bp + np.array([-3.5, 0.2, 4.2])
+                eye[1] = max(1.0, min(eye[1], sc.GH - 1.0))
+                return Camera(tuple(eye), tuple(bp * 0.7 + rim * 0.3), 52)
+            # under the hoop, looking up at the net as the ball drops through
+            return Camera(tuple(rim + np.array([-1.6, -1.9, 1.6])), tuple(rim + np.array([0.0, -0.4, 0.0])), 54)
+        return None
 
     def _wild_camera(self, ps, shot: str, u: float, local: float):
         """Composed shots for the wilderness station (outside) and the room inside it."""

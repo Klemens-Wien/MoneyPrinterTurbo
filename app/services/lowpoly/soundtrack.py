@@ -150,6 +150,29 @@ def foley(kind: str, rng: np.random.Generator) -> np.ndarray:
         crackle = band(rng.standard_normal(n).astype(np.float32), 2000, 9000) * np.exp(-t * 9)
         x = buzz * 0.5 + _norm(crackle) * 0.5
         return (_norm(x)[:, None] * 0.3).astype(np.float32)
+    if kind == "toss":  # a quick swoosh of a throw
+        n = int(0.35 * SR)
+        t = np.arange(n) / SR
+        x = band(rng.standard_normal(n).astype(np.float32), 600, 4000) * np.sin(np.pi * t / t[-1]) ** 2
+        return (_norm(x)[:, None] * 0.22).astype(np.float32)
+    if kind == "swish":  # net / paper ball dropping into the bin: soft swish plus a light thunk
+        n = int(0.6 * SR)
+        t = np.arange(n) / SR
+        sw = band(rng.standard_normal(n).astype(np.float32), 2500, 9000) * np.exp(-t * 9)
+        thunk = np.sin(2 * np.pi * 140 * t) * np.exp(-t * 25)
+        return ((_norm(sw) * 0.6 + thunk * 0.5)[:, None] * 0.35).astype(np.float32)
+    if kind == "bounce":  # something light hitting the floor twice
+        n = int(0.7 * SR)
+        t = np.arange(n) / SR
+        hit = lambda d: np.sin(2 * np.pi * 220 * np.maximum(t - d, 0)) * np.exp(-np.maximum(t - d, 0) * 40) * (t >= d)  # noqa: E731
+        return ((hit(0.0) + 0.5 * hit(0.32))[:, None] * 0.3).astype(np.float32)
+    if kind == "cheer":  # a crowd going wild for ~2.5 s
+        n = int(2.8 * SR)
+        t = np.arange(n) / SR
+        env = np.minimum(t / 0.15, 1.0) * np.exp(-np.maximum(t - 1.2, 0) * 1.4)
+        x = band(rng.standard_normal((n, 2)).astype(np.float32), 300, 3500)
+        x *= (1 + 0.35 * np.sin(2 * np.pi * 6.5 * t))[:, None]
+        return (_norm(x) * env[:, None] * 0.35).astype(np.float32)
     if kind == "heartbeat":
         n = int(0.6 * SR)
         t = np.arange(n) / SR

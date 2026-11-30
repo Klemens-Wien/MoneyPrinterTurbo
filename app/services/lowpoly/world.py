@@ -135,6 +135,11 @@ SETTINGS: dict[str, Setting] = {
     "cabin": Setting("cabin", (-1280.0, -1500.0), "z", -1500.0, 3.14,
                      "(indoor) inside the ranger station: radio desk, bunk, stove, rules on the wall",
                      clear_radius=0.0),
+    "classroom": Setting("classroom", (1500.0, 1500.0), "x", 1500.0, 3.14,
+                         "(indoor) a bright classroom: desks, chalkboard, trash can in the front corner",
+                         clear_radius=0.0),
+    "gym": Setting("gym", (1500.0, 1580.0), "x", 1580.0, 1.57,
+                   "(indoor) the school gym: basketball court, hoops, bleachers full of students", clear_radius=0.0),
     "main_street": Setting("main_street", (-62.0, 7.0), "x", 0.0, 0.45,
                            "the main street of the town, houses on both sides", clear_radius=6.0),
 }
@@ -434,19 +439,20 @@ def build_world(seed: int = 7) -> World:
     obstacles: list = []
     specs = _town(static, rng, obstacles)
     _trees(static, terrain, rng, fields)
-    from . import city, interior, livingroom, skyline, village, wild
+    from . import city, interior, livingroom, school, skyline, village, wild
 
     sky_static, sky_obstacles = skyline.build_static(seed)
     vil_static, vil_obstacles = village.build_static(seed)
     city_static, city_obstacles = city.build_static(seed)
     wild_static, wild_obstacles = wild.build_static(seed)
+    school_static, _ = school.build_static(seed)
     obstacles = ([(o[0], o[1], o[2], o[3], -1.0) for o in obstacles] + sky_obstacles + vil_obstacles + city_obstacles
                  + wild_obstacles)
     return World(
         seed=seed,
         terrain=terrain,
         static=np.concatenate([static.build(), interior.build_static(), livingroom.build_static(), sky_static,
-                               vil_static, city_static, wild_static]),
+                               vil_static, city_static, wild_static, school_static]),
         water=_water().build(),
         clouds=_clouds(rng).build(),
         house_specs=specs,

@@ -310,6 +310,12 @@ FINN_COLORS = {  # the new kid: red hair, teal hoodie
 }
 
 HERO_VARIANTS = {
+    "teacher": {"skin": hex_color("#e8b98a"), "shirt": hex_color("#7a5a3a"), "pants": hex_color("#3a3a44"),
+                "hair": hex_color("#5a5a5a"), "cap": False},
+    "principal": {"skin": hex_color("#d8a878"), "shirt": hex_color("#2b2f45"), "pants": hex_color("#2b2f45"),
+                  "hair": hex_color("#1d1d24"), "cap": False},
+    "legend": {"skin": hex_color("#c68642"), "shirt": hex_color("#18181e"), "pants": hex_color("#2b2f45"),
+               "hair": hex_color("#f2f2f2"), "cap": False},
     "ranger": {"skin": hex_color("#e8b98a"), "shirt": hex_color("#6b7a3a"), "pants": hex_color("#8a7a54"),
                "hair": hex_color("#5a3a20"), "cap": True, "cap_color": hex_color("#3f4a2a")},
     "old_ranger": {"skin": hex_color("#d8b090"), "shirt": hex_color("#4f5a34"), "pants": hex_color("#6a5e44"),

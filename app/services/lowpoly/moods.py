@@ -107,6 +107,12 @@ MOODS: dict[str, Mood] = {
         sky_zenith=hex_color("#0a0624"), sky_horizon=hex_color("#2a1460"), fog_color=hex_color("#0c0820"),
         fog_density=0.003, cloud_tint=hex_color("#3a2c70"), exposure=1.6, saturation=1.25, stars=1.0, neon=1.0,
     ),
+    "school": Mood(  # bright school interior: sunny windows, white ceiling lights, soft readable shadows
+        sun_elevation=40, sun_azimuth=80, sun_color=hex_color("#fff4dc"), sun_strength=0.9,
+        sky_ambient=hex_color("#e8eefc"), ground_ambient=hex_color("#d8cdb8"), shadow_tint=hex_color("#b8b0d0"),
+        sky_zenith=hex_color("#5fb4f5"), sky_horizon=hex_color("#d6f1ff"), fog_color=hex_color("#d6eefc"),
+        fog_density=0.0008, cloud_tint=hex_color("#ffffff"), exposure=1.12, saturation=1.18,
+    ),
     "indoor": Mood(
         sun_elevation=26, sun_azimuth=90, sun_color=hex_color("#9fb8ff"), sun_strength=1.1,
         sky_ambient=hex_color("#2c3566"), ground_ambient=hex_color("#1a1f3a"), shadow_tint=hex_color("#1e2450"),

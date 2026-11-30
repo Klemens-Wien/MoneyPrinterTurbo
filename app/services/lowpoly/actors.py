@@ -55,6 +55,12 @@ class ActorLibrary:
             return {p_name: self._store(f"fig_{variant}_{p_name}", b) for p_name, b in parts.items()}
         if all(k in self.meshes for k in keys):
             return {p: k for k, p in keys.items()}
+        if variant == "legend":  # the cool new kid: white hair, black hoodie, sunglasses (indoors)
+            parts = props.figure_parts(props.HERO_VARIANTS["legend"])
+            parts["head"].box((0, 0.5, 0.41), (0.74, 0.17, 0.05), hex_color("#0c0c10"))
+            parts["head"].box((0, 0.58, 0.41), (0.76, 0.04, 0.05), hex_color("#2a2a30"))
+            parts["torso"].box((0, 1.0, -0.3), (0.9, 0.35, 0.14), props.HERO_VARIANTS["legend"]["shirt"])  # hood
+            return {p_name: self._store(f"fig_{variant}_{p_name}", b) for p_name, b in parts.items()}
         if variant == "tall_thing":  # pale face, black clothes, small white glowing eyes, very long arms
             parts = props.figure_parts(props.TALL_THING_COLORS)
             for arm in ("arm_l", "arm_r"):
@@ -271,6 +277,7 @@ class Figure(Actor):
     label_frozen: str = ""
     label_unfrozen: str = ""
     tint: tuple = (1.0, 1.0, 1.0)  # colour multiplier (e.g. a pale glow for ghosts)
+    throw_at: float | None = None  # "throw" / "shoot" animations release the ball at this time
     hat_off_at: float | None = None  # the hat is blown off at this time
     label_at: float | None = None  # show label_late from this time on (e.g. the number under the hat)
     label_late: str = ""
@@ -373,6 +380,34 @@ class Figure(Actor):
         elif anim == "lie":  # lying in bed, eyes darting around
             rot["head"] = rotate_y(math.sin(tt * 0.9) * 0.45 + math.sin(tt * 2.7) * 0.08)
             rot["arm_l"], rot["arm_r"] = rotate_z(-0.1), rotate_z(0.1)
+        elif anim == "throw" and self.throw_at is not None:  # one-arm toss (paper ball)
+            r = t - self.throw_at
+            if r < -0.6:
+                a_r = -0.5
+            elif r < 0.0:
+                a_r = -0.5 - 2.3 * (r + 0.6) / 0.6  # wind up: arm back over the head
+            elif r < 0.22:
+                a_r = -2.8 + 1.8 * (r / 0.22)  # snap forward
+            else:
+                a_r = -1.0 + 0.6 * min(1.0, (r - 0.22) / 0.5)  # follow through, relax
+            rot["arm_r"] = rotate_x(a_r)
+            rot["arm_l"] = rotate_x(0.25 * math.sin(tt * 1.3))
+            rot["head"] = rotate_y(0.0)
+            body_tilt = 0.12 if 0 <= r < 0.4 else 0.0
+        elif anim == "shoot" and self.throw_at is not None:  # jump shot (basketball)
+            r = t - self.throw_at
+            if r < -0.5:
+                arms, lift = -1.3, 0.0
+            elif r < 0.0:
+                k = (r + 0.5) / 0.5
+                arms, lift = -1.3 - 1.4 * k, -0.18 * math.sin(k * math.pi)  # dip, ball up
+            elif r < 0.45:
+                k = r / 0.45
+                arms, lift = -2.9, 0.42 * math.sin(k * math.pi)  # jump and release
+            else:
+                arms, lift = -2.9 + 0.4 * min(1.0, (r - 0.45) / 0.8), 0.0  # hold the follow-through
+            rot["arm_l"], rot["arm_r"] = rotate_x(arms), rotate_x(arms)
+            rot["leg_l"], rot["leg_r"] = rotate_x(-0.25 if lift < 0 else 0.0), rotate_x(-0.25 if lift < 0 else 0.0)
         elif anim == "sit":  # sitting up in bed, staring at something
             rot["leg_l"], rot["leg_r"] = rotate_x(-1.5), rotate_x(-1.5)
             rot["arm_l"], rot["arm_r"] = rotate_x(-0.4), rotate_x(-0.35)
@@ -657,3 +692,63 @@ class Group(Actor):
 
     def shake(self, t: float) -> float:
         return max((m.shake(t) for m in self.members if isinstance(m, Monster)), default=0.0)
+
+
+
+@dataclass
+class Projectile(Actor):
+    """A thrown ball: held at p0 until t0, flies on an arc to p1 at t1, then either drops in ("in")
+    or keeps flying and bounces on the floor ("miss")."""
+
+    key: str
+    p0: np.ndarray
+    p1: np.ndarray
+    t0: float
+    t1: float
+    height: float = 1.0
+    end: str = "in"
+    floor: float = 0.0
+    radius: float = 0.1
+    hold: bool = True
+
+    def position(self, t: float) -> np.ndarray | None:
+        p0, p1 = np.asarray(self.p0, float), np.asarray(self.p1, float)
+        up = np.array([0.0, 1.0, 0.0])
+        T = max(self.t1 - self.t0, 1e-3)
+        if t < self.t0:
+            return p0 if self.hold else None
+        if t <= self.t1:
+            u = (t - self.t0) / T
+            return p0 + (p1 - p0) * u + up * self.height * 4 * u * (1 - u)
+        # after arrival: ballistic with gravity, bouncing on the floor
+        v = (p1 - p0) / T + up * (-4 * self.height / T)
+        if self.end == "in":
+            v = np.array([0.0, min(v[1], -1.0), 0.0])
+        pos = p1.copy()
+        dt = t - self.t1
+        g = 9.8
+        ground = self.floor + self.radius
+        for _ in range(4):
+            vy = v[1]
+            # time to hit the floor: pos.y + vy*s - g/2 s^2 = ground
+            a, b, c = -g / 2, vy, pos[1] - ground
+            disc = b * b - 4 * a * c
+            s_hit = (-b - math.sqrt(max(disc, 0.0))) / (2 * a) if disc > 0 else 0.0
+            if dt <= s_hit:
+                return pos + np.array([v[0] * dt, vy * dt - g / 2 * dt * dt, v[2] * dt])
+            pos = pos + np.array([v[0] * s_hit, 0.0, v[2] * s_hit])
+            pos[1] = ground
+            dt -= s_hit
+            v = np.array([v[0] * 0.7, -(vy - g * s_hit) * 0.45, v[2] * 0.7])
+        return np.array([pos[0] + v[0] * min(dt, 1.0), ground, pos[2] + v[2] * min(dt, 1.0)])
+
+    def focus(self, t: float) -> np.ndarray:
+        p = self.position(t)
+        return p if p is not None else np.asarray(self.p0, float)
+
+    def draws(self, t: float) -> list[Draw]:
+        p = self.position(t)
+        if p is None:
+            return []
+        spin = rotate_x(t * 9.0) @ rotate_y(t * 5.0) if t > self.t0 else np.eye(4)
+        return [Draw(self.key, translate(*p) @ spin)]

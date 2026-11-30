@@ -1,0 +1,160 @@
+{
+  "title": "Nobody At My School Made This Shot In 20 Years. The New Kid Didn't Even Look.",
+  "language": "en",
+  "description": "School legend: hit the trash can from the last row = no homework forever. 20 years, nobody made it. Then the new kid showed up. In sunglasses. Indoors. 😎",
+  "hashtags": [
+    "Shorts",
+    "school",
+    "trickshot",
+    "aura",
+    "funny",
+    "animation"
+  ],
+  "question": {
+    "text": "Did I make it?",
+    "a": "Swish",
+    "b": "Air ball"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "en-US-BrianMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 8,
+      "color": "#ffffff"
+    },
+    "teacher": {
+      "voice": "en-US-GuyNeural",
+      "pitch": "-2Hz",
+      "rate": 0,
+      "color": "#ffd84a"
+    },
+    "principal": {
+      "voice": "en-US-ChristopherNeural",
+      "pitch": "-2Hz",
+      "rate": 2,
+      "color": "#7fe3ff"
+    },
+    "legend": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": -6,
+      "color": "#9dff8a"
+    }
+  },
+  "music_style": "hype",
+  "duration": [
+    54,
+    78
+  ],
+  "scenes": [
+    {
+      "setting": "gym",
+      "mood": "school",
+      "narration": "This kid just won our whole school a day off. And he wasn't even *looking*.",
+      "action": "gym_shot",
+      "shot": "medium",
+      "variant": "legend_hit",
+      "boom": true
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "narration": "At our school there's a legend. Hit the trash can from the last row, and you never do homework again.",
+      "action": "class_intro",
+      "shot": "medium"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "narration": "Twenty years. Nobody made it. That trash can is basically a museum.",
+      "action": "class_legend",
+      "shot": "closeup"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "narration": "I tried once. Missed by three meters. Hit the clock. The whole class saw it.",
+      "action": "class_throw",
+      "shot": "medium",
+      "variant": "hero_miss"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "narration": "Then on Monday, a new kid sat down next to me. Sunglasses. Indoors. In *December*.",
+      "action": "class_newkid",
+      "shot": "medium",
+      "card": "Monday"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "narration": "During the test, he crumpled his paper, threw it over his shoulder, and didn't even look.",
+      "action": "class_throw",
+      "shot": "medium",
+      "variant": "legend_hit"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "narration": "Swish. Dead silence. Then the whole class lost it.",
+      "action": "class_react",
+      "shot": "medium",
+      "boom": true
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "narration": "Young man. Who *are* you?",
+      "action": "class_teacher",
+      "shot": "closeup",
+      "speaker": "teacher"
+    },
+    {
+      "setting": "gym",
+      "mood": "school",
+      "narration": "By lunch, the principal heard about it. So he made a deal. In front of the whole school.",
+      "action": "gym_crowd",
+      "shot": "medium"
+    },
+    {
+      "setting": "gym",
+      "mood": "school",
+      "narration": "One shot from half court. Make it, and everyone gets Friday off. Miss it, and you clean every trash can in this building.",
+      "action": "gym_crowd",
+      "shot": "closeup",
+      "speaker": "principal"
+    },
+    {
+      "setting": "gym",
+      "mood": "school",
+      "narration": "He didn't even warm up. Swish. The gym *exploded*.",
+      "action": "gym_react",
+      "shot": "medium",
+      "boom": true
+    },
+    {
+      "setting": "gym",
+      "mood": "school",
+      "narration": "Then he took off his sunglasses, handed me the ball, and said:",
+      "action": "gym_crowd",
+      "shot": "low_angle"
+    },
+    {
+      "setting": "gym",
+      "mood": "school",
+      "narration": "Your turn.",
+      "action": "gym_crowd",
+      "shot": "closeup",
+      "speaker": "legend"
+    },
+    {
+      "setting": "gym",
+      "mood": "school",
+      "narration": "Five hundred people. One shot. Did I make it? Comment swish or air ball.",
+      "action": "gym_shot",
+      "shot": "medium",
+      "variant": "hero_open"
+    }
+  ]
+}
