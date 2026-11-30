@@ -1806,6 +1806,9 @@ class Director:
             eye = np.minimum(np.maximum(eye, sc.CLASS_MIN), sc.CLASS_MAX)
             eye[1] = min(max(eye[1], sc.SCHOOL[1] + 2.7), sc.SCHOOL[1] + sc.CH - 0.3)
             return Camera(tuple(eye), tuple(look), 54)
+        if a == "gym_crowd" and ps.scene.speaker == "legend":  # whoever talks is the one on screen
+            lp = head(fig(legend_parts), G((0.6, 1.75, 1.6)))
+            return Camera(tuple(lp + np.array([-1.2, 0.2, -4.2 + 0.4 * e])), tuple(lp - up * 0.2), 40 - 4 * e)
         if a == "gym_crowd":
             p = fig(self.library.figure("principal"))
             pp = p.focus(local) if p else G((-1.5, 1.6, 1.2))
