@@ -156,5 +156,6 @@
       "shot": "medium",
       "variant": "hero_open"
     }
-  ]
+  ],
+  "figure_size": 0.72
 }

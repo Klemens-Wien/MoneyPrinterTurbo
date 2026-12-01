@@ -623,6 +623,30 @@ SCHOOL_ACTIONS = {"class_intro", "class_legend", "class_throw", "class_react", "
 SCHOOL_TRACKED = {"class_throw", "gym_shot"}  # one continuous camera that follows the ball
 
 
+def _scale_figures(group: Group, s: float) -> None:
+    """Shrink every person in a scene (feet stay on the ground, seated people stay on their seat);
+    a ball held in a thrower's hand moves down with the hand."""
+    for m in group.members:
+        if not isinstance(m, Figure) or not m.parts:
+            continue
+        old = m.size
+        m.size = old * s
+        if m.anim == "sit":
+            hip = m.position[1] + 0.95 * old
+            m.position = m.position.copy()
+            m.position[1] = hip - 0.95 * m.size
+    throwers = [m for m in group.members if isinstance(m, Figure) and m.throw_at is not None]
+    for m in group.members:
+        if isinstance(m, Projectile) and throwers:
+            feet = throwers[0].position[1]
+            p0 = np.asarray(m.p0, dtype=np.float64).copy()
+            p0[1] = feet + (p0[1] - feet) * s
+            base = throwers[0].position
+            p0[0] = base[0] + (p0[0] - base[0]) * s
+            p0[2] = base[2] + (p0[2] - base[2]) * s
+            m.p0 = p0
+
+
 def _school_scene(action, duration, lib, rng, hero, scene):
     from . import school as sc
     C, G = sc.classroom, sc.gym
@@ -1311,8 +1335,9 @@ class Director:
             yaw = setting.view_heading + float(rng.uniform(-0.6, 0.6))
             actor, cam_scale = build_actor(scene.action, scene.setting, dur, yaw, scene.mood, self.library, rng,
                                            ground=world.ground, scene=scene)
-            if scene.action in SCHOOL_TRACKED:
-                pass
+            fsize = float(getattr(storyboard, "figure_size", 1.0) or 1.0)
+            if abs(fsize - 1.0) > 1e-3 and isinstance(actor, Group):
+                _scale_figures(actor, fsize)
             if scene.setting.startswith("city_") and isinstance(actor, Group) and scene.action != "hat_gift":
                 actor.members += _city_life(actor.focus(0.0), dur, self.library, rng)
             target = mood_lib.get(scene.mood)
@@ -1754,7 +1779,7 @@ class Director:
         def head(m, fallback):
             if m is None:
                 return np.asarray(fallback, dtype=np.float64)
-            return m.focus(local) + up * (0.6 if m.anim == "sit" else 0.15)
+            return m.focus(local) + up * ((0.72 if m.anim == "sit" else 0.25) * m.size)
 
         if a in ("class_intro", "class_teacher", "class_newkid", "class_react", "class_legend"):
             # every classroom camera stays above the seated heads (they are 2.3 m tall blocky kids);

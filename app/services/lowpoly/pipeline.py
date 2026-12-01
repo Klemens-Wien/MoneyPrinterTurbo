@@ -39,7 +39,7 @@ class Options:
     width: int = 1080
     height: int = 1920
     fps: int = 30
-    samples: int = 4
+    samples: int = 8
     crf: int = 18
     preset: str = "medium"
     caption_case: str = "lower"
@@ -228,7 +228,7 @@ def generate(opts: Options) -> dict:
     logger.info(f"shot QA: {fixed} shot(s) replaced")
 
     # 6. render
-    renderer = Renderer(opts.width, opts.height, samples=opts.samples)
+    renderer = Renderer(opts.width, opts.height, samples=opts.samples, shadow_size=4096)
     renderer.register_mesh("static", world.static)
     renderer.register_mesh("water", world.water, material=1)
     renderer.register_mesh("clouds", world.clouds, material=2)

@@ -181,6 +181,7 @@ class Storyboard:
     hero_label: str = ""  # the rule made visible: text floating above the narrator (e.g. "3 DAYS")
     npc_labels: dict = field(default_factory=dict)  # {"default"|"rich"|"poor"|"guard": [texts above people]}
     label_style: str = ""  # "speech" renders labels as speech bubbles
+    figure_size: float = 1.0  # scale every person (e.g. 0.72: kids that fit the furniture)
     look: str = "outline"  # "outline": crisp outlines around every block (default from now on), "" = plain
     label_scale: float = 1.0  # bigger floating labels (e.g. thought bubbles that must be readable)
     max_labels: int = 0  # only the nearest N labels are drawn (0 = all)
@@ -224,6 +225,7 @@ class Storyboard:
             label_style=str(data.get("label_style") or "").strip(),
             label_scale=float(data.get("label_scale") or 1.0),
             look=str(data.get("look", "outline") or ""),
+            figure_size=float(data.get("figure_size") or 1.0),
             max_labels=int(data.get("max_labels") or 0),
             wheel_compact=bool(data.get("wheel_compact", False)),
             voices={str(k): dict(v) for k, v in (data.get("voices") or {}).items() if isinstance(v, dict)},
