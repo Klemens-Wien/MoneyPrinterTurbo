@@ -1,0 +1,159 @@
+{
+  "title": "In dieser Stadt bekommt jeder mit 18 eine Superkraft. Max hört Gedanken.",
+  "language": "de",
+  "description": "Mit 18 bekommt hier jeder eine Superkraft. Max hört plötzlich, was alle denken. Dann hört er seinen besten Freund: „Heute verrate ich Max.“ 😳 Was soll Max tun?",
+  "hashtags": [
+    "Shorts",
+    "superkraft",
+    "geschichte",
+    "plottwist",
+    "animation",
+    "deutsch"
+  ],
+  "question": {
+    "text": "Was soll Max tun?",
+    "a": "Ihn zur Rede stellen",
+    "b": "So tun, als wüsste er nichts"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "de-DE-ConradNeural",
+      "pitch": "+0Hz",
+      "rate": 0,
+      "color": "#ffffff"
+    },
+    "jonas": {
+      "voice": "de-DE-KillianNeural",
+      "pitch": "+4Hz",
+      "rate": 0,
+      "color": "#ff5a68"
+    }
+  },
+  "npc_labels": {
+    "powers": [
+      "FLIEGEN",
+      "UNSICHTBAR",
+      "FEUER",
+      "SUPERSTARK",
+      "EIS",
+      "TELEPORT"
+    ],
+    "default": [
+      "HAB ICH DEN HERD AUS?",
+      "NOCH 5 MINUTEN...",
+      "ICH HASSE MONTAGE",
+      "WO IST MEIN HANDY?",
+      "HOFFENTLICH KEIN TEST",
+      "ICH HAB HUNGER",
+      "SIEHT MICH JEMAND?",
+      "WAS GIBT'S ZU MITTAG?"
+    ]
+  },
+  "label_scale": 1.5,
+  "max_labels": 5,
+  "figure_size": 0.75,
+  "music_style": "epic",
+  "duration": [
+    55,
+    80
+  ],
+  "scenes": [
+    {
+      "narration": "In dieser Stadt bekommt jeder an seinem achtzehnten Geburtstag eine *Superkraft*.",
+      "setting": "city_avenue",
+      "action": "crowd",
+      "shot": "aerial_orbit",
+      "mood": "day",
+      "npc_label": "@powers",
+      "boom": true
+    },
+    {
+      "narration": "Seine Schwester kann seit zwei Jahren fliegen. Der Nachbar ist unsichtbar. Meistens.",
+      "setting": "city_avenue",
+      "action": "crowd",
+      "shot": "side_track",
+      "mood": "day",
+      "npc_label": "@powers"
+    },
+    {
+      "narration": "Heute ist Max achtzehn. Er wacht auf und wartet. Nichts. Keine Flügel. Kein Feuer.",
+      "setting": "bedroom",
+      "action": "bed",
+      "shot": "medium",
+      "mood": "indoor",
+      "card": "18. Geburtstag"
+    },
+    {
+      "narration": "Dann hört er es. Stimmen. Überall. Aber niemand im Raum *redet*.",
+      "setting": "bedroom",
+      "action": "sit_up",
+      "shot": "closeup",
+      "mood": "indoor"
+    },
+    {
+      "narration": "Auf dem Weg zur Schule wird es lauter. Max hört die Gedanken *aller* Menschen.",
+      "setting": "city_avenue",
+      "action": "walk",
+      "shot": "medium",
+      "mood": "day"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "finn",
+      "narration": "In der Schule ist es am schlimmsten. Dreißig Köpfe. Dreißig Geheimnisse.",
+      "action": "class_intro",
+      "shot": "medium"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "finn",
+      "narration": "Dann setzt sich sein bester Freund Jonas neben ihn. Er lächelt. Wie immer.",
+      "action": "class_pair",
+      "shot": "medium",
+      "npc_label": "-"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "finn",
+      "narration": "Und Max hört, was Jonas *denkt*.",
+      "action": "class_friend",
+      "shot": "closeup",
+      "say": "HEUTE VERRATE ICH MAX.",
+      "npc_label": "-"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "finn",
+      "narration": "Heute verrate ich Max.",
+      "action": "class_friend",
+      "shot": "closeup",
+      "speaker": "jonas",
+      "say": "HEUTE VERRATE ICH MAX.",
+      "npc_label": "-",
+      "boom": true
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "finn",
+      "narration": "Sein bester Freund. Seit dem Kindergarten.",
+      "action": "class_shock",
+      "shot": "closeup",
+      "say": "HEUTE VERRATE ICH MAX.",
+      "npc_label": "-"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "finn",
+      "narration": "Jonas weiß nicht, dass Max es gehört hat. Noch nicht. Was soll Max tun?",
+      "action": "class_pair",
+      "shot": "medium",
+      "npc_label": "-"
+    }
+  ]
+}

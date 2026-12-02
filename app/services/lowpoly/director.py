@@ -618,7 +618,7 @@ KRAMPUS_ACTIONS = {"krampus_interview", "bells", "krampus_lane", "krampus_pack",
                    "krampus_leave"}
 
 
-SCHOOL_ACTIONS = {"class_intro", "class_legend", "class_throw", "class_react", "class_teacher", "class_newkid",
+SCHOOL_ACTIONS = {"class_friend", "class_shock", "class_pair", "class_intro", "class_legend", "class_throw", "class_react", "class_teacher", "class_newkid",
                   "gym_crowd", "gym_shot", "gym_react"}
 SCHOOL_TRACKED = {"class_throw", "gym_shot"}  # one continuous camera that follows the ball
 
@@ -686,6 +686,22 @@ def _school_scene(action, duration, lib, rng, hero, scene):
 
     hero_seat = (sc.BACK_SEAT[0], sc.DESK_ROWS[-1])
     legend_seat = (sc.LEGEND_SEAT[0], sc.DESK_ROWS[-1])
+    partner = scene.partner if scene is not None else ""
+    if action in ("class_friend", "class_shock", "class_pair"):
+        # the best friend sits at the desk right next to the narrator
+        friend_seat = (0.0, sc.DESK_ROWS[-1])
+        # both at the narrator's desk, shoulder to shoulder (so a 9:16 frame can hold them together)
+        hero_fig = seated(hero, hero_seat[0] - 0.42, hero_seat[1], look=0.45 if action == "class_shock" else 0.0)
+        friend = seated(lib.figure(partner or "max"), hero_seat[0] + 0.42, hero_seat[1],
+                        look=-0.35 if action != "class_friend" else 0.1, phase=1.3)
+        say = (scene.say if scene is not None else "") or ""
+        if say:
+            friend.label, friend.label_style, friend.label_locked = say, "danger", True
+        others = classmates({hero_seat, friend_seat, legend_seat}, near=(hero_seat[0], sc.DESK_ROWS[-1] + 0.62, 3.2))
+        teacher_far = Figure(lib.figure("teacher"), C((0.6, 0.0, -5.4)), anim="talk", heading=0.0, phase=0.5)
+        main = hero_fig if action == "class_shock" else friend
+        rest = [friend, hero_fig] if action == "class_shock" else [hero_fig]
+        return Group([main] + rest + [teacher_far] + others, 0), 0.5
     teacher = Figure(lib.figure("teacher"), C((0.6, 0.0, -5.4)), anim="talk", heading=0.0, phase=0.5)
     if action == "class_intro":
         members = [seated(hero, *hero_seat, look=0.3), teacher] + classmates({hero_seat, legend_seat})
@@ -1335,11 +1351,11 @@ class Director:
             yaw = setting.view_heading + float(rng.uniform(-0.6, 0.6))
             actor, cam_scale = build_actor(scene.action, scene.setting, dur, yaw, scene.mood, self.library, rng,
                                            ground=world.ground, scene=scene)
+            if scene.setting.startswith("city_") and isinstance(actor, Group) and scene.action != "hat_gift":
+                actor.members += _city_life(actor.focus(0.0), dur, self.library, rng)
             fsize = float(getattr(storyboard, "figure_size", 1.0) or 1.0)
             if abs(fsize - 1.0) > 1e-3 and isinstance(actor, Group):
                 _scale_figures(actor, fsize)
-            if scene.setting.startswith("city_") and isinstance(actor, Group) and scene.action != "hat_gift":
-                actor.members += _city_life(actor.focus(0.0), dur, self.library, rng)
             target = mood_lib.get(scene.mood)
             flashes = []
             if target.lightning > 0:
@@ -1781,6 +1797,17 @@ class Director:
                 return np.asarray(fallback, dtype=np.float64)
             return m.focus(local) + up * ((0.72 if m.anim == "sit" else 0.25) * m.size)
 
+        if a in ("class_friend", "class_shock", "class_pair"):
+            hero_f, friend_f = (mem[0], mem[1]) if a == "class_shock" else (mem[1], mem[0])
+            hp = head(hero_f, C((-3.0, 1.6, 5.2)))
+            fp = head(friend_f, C((0.0, 1.6, 5.2)))
+            if a == "class_pair" or (not close and a == "class_shock" and wide):
+                mid = (hp + fp) / 2
+                return Camera(tuple(mid + np.array([0.4, 1.3, -5.2 + 0.6 * e])), tuple(mid - up * 0.2), 40)
+            if a == "class_friend":  # long lens on the friend: the thought appears above his head
+                return Camera(tuple(fp + np.array([1.6, 1.2, -5.5 + 0.8 * e])), tuple(fp + up * 0.25), 20 - 2 * e)
+            # shock: slow push-in on the narrator's face, slightly from below the friend's side
+            return Camera(tuple(hp + np.array([1.2, 0.5, -3.6 + 1.6 * e])), tuple(hp), 22 - 4 * e)
         if a in ("class_intro", "class_teacher", "class_newkid", "class_react", "class_legend"):
             # every classroom camera stays above the seated heads (they are 2.3 m tall blocky kids);
             # "close" shots are long lenses from far away, so nobody ever sits between camera and subject
