@@ -401,6 +401,9 @@ class LabelLayer:
             s = float(np.clip(7.0 / max(dist, 0.5), 0.6 if (text.isdigit() or self.scale > 1) else 0.45, 1.5))
             if abs(s - 1.0) > 0.02:
                 img = img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BILINEAR)
+            if img.width > self.width * 0.92:  # a long line never runs off the screen
+                k = self.width * 0.92 / img.width
+                img = img.resize((max(1, int(img.width * k)), max(1, int(img.height * k))), Image.BILINEAR)
             arr = np.asarray(img)
             # keep every bubble fully on screen and below the top badges
             bx = int(np.clip(x - arr.shape[1] / 2, 8, self.width - arr.shape[1] - 8))
