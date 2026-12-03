@@ -1,0 +1,129 @@
+{
+  "title": "My Cabin Radio Only Turns On At 3 AM. Tonight It Said My Name.",
+  "language": "en",
+  "description": "Every night at 3 AM the dead radio turns on by itself. A voice counts down from ten. Tonight it got to one… and said my name. 😨",
+  "hashtags": [
+    "Shorts",
+    "horrorstory",
+    "scary",
+    "creepy",
+    "wilderness",
+    "animation"
+  ],
+  "question": {
+    "text": "What do I do?",
+    "a": "Answer the radio",
+    "b": "Pull the battery"
+  },
+  "hero": "ranger",
+  "voices": {
+    "narrator": {
+      "voice": "en-US-BrianMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 0,
+      "color": "#ffffff"
+    },
+    "radio": {
+      "voice": "en-US-GuyNeural",
+      "pitch": "-4Hz",
+      "rate": -6,
+      "fx": "phone",
+      "color": "#ff5a68"
+    }
+  },
+  "music_style": "dread",
+  "label_style": "speech",
+  "duration": [
+    50,
+    76
+  ],
+  "scenes": [
+    {
+      "narration": "The radio in my cabin has no battery. It still turns on. Every night. At three A.M.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "card": "3:00 AM"
+    },
+    {
+      "narration": "I took this job for the silence. A cabin in the woods. No phone. No neighbors.",
+      "setting": "wild_road",
+      "action": "wild_arrive",
+      "shot": "pull_back",
+      "mood": "overcast"
+    },
+    {
+      "narration": "The first night, the radio woke me up. Just static. Then a voice. Counting down.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "closeup",
+      "mood": "indoor_lr"
+    },
+    {
+      "narration": "Ten. Nine. Eight.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "closeup",
+      "mood": "indoor_lr",
+      "speaker": "radio",
+      "say": "TEN. NINE. EIGHT."
+    },
+    {
+      "narration": "Every night it got one number lower. And every night, the footprints in the snow got closer.",
+      "setting": "wild_clearing",
+      "action": "wild_porch",
+      "shot": "medium",
+      "mood": "night"
+    },
+    {
+      "narration": "Night eight. Two. Something was standing at the edge of the trees.",
+      "setting": "wild_clearing",
+      "action": "wild_porch",
+      "shot": "closeup",
+      "mood": "night",
+      "variant": "thing",
+      "card": "Night 8"
+    },
+    {
+      "narration": "I tried to leave. The truck wouldn't start. The road was gone under the snow.",
+      "setting": "wild_road",
+      "action": "wild_arrive",
+      "shot": "medium",
+      "mood": "snow_dusk"
+    },
+    {
+      "narration": "Night nine. Three A.M. The radio turned on.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "card": "Night 9"
+    },
+    {
+      "narration": "One. We're here, Daniel.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "closeup",
+      "mood": "indoor_lr",
+      "speaker": "radio",
+      "say": "WE'RE HERE, DANIEL.",
+      "boom": true
+    },
+    {
+      "narration": "I never told anyone my name out here. And then the shadow under the door moved.",
+      "setting": "cabin",
+      "action": "cabin_hide",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "variant": "feet"
+    },
+    {
+      "narration": "Do I answer the radio, or pull the battery it doesn't even have? Tell me.",
+      "setting": "cabin",
+      "action": "cabin_radio",
+      "shot": "medium",
+      "mood": "indoor_lr"
+    }
+  ]
+}

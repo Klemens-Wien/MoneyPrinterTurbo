@@ -156,6 +156,7 @@ class Scene:
     hero_as: str = ""  # draw the narrator as another figure in this scene (e.g. "hero_hat")
     pov_of: str = ""  # POV shots through the eyes of this figure variant (e.g. "mom_fake") instead of the narrator
     note: list = field(default_factory=list)  # lines on a paper note, revealed one by one
+    sizes: dict = field(default_factory=dict)  # per-figure size in this scene, e.g. {"hero": 0.6, "dad": 0.25}
     boom: bool = False  # a big musical hit ("boom") when this scene starts
     wyr: dict = field(default_factory=dict)  # "would you rather" card: {"a": ..., "b": ..., "pct": 63}
     doors: dict = field(default_factory=dict)  # three doors: {"opened": 2, "stamp": "SAFE", "dead": [1, 3]}
@@ -292,6 +293,7 @@ def normalize_scene(raw: dict) -> Scene:
         note=[str(x)[:120] for x in raw.get("note", [])][:7],
         wyr=dict(raw.get("wyr") or {}),
         boom=bool(raw.get("boom", False)),
+        sizes={str(k): float(v) for k, v in dict(raw.get("sizes") or {}).items()},
         doors=dict(raw.get("doors") or {}),
         countdown=int(raw.get("countdown") or 0),
         reveal=str(raw.get("reveal") or "").strip()[:16],

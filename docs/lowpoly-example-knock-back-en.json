@@ -1,0 +1,167 @@
+{
+  "title": "Grandma's Only Rule: If Something Knocks At 3:33, Never Knock Back.",
+  "language": "en",
+  "description": "At 3:33 something knocks inside our walls. Grandma said: never knock back. Tonight my little sister did. 😨",
+  "hashtags": [
+    "Shorts",
+    "horrorstory",
+    "scary",
+    "creepy",
+    "rules",
+    "animation"
+  ],
+  "question": {
+    "text": "What do I do?",
+    "a": "Wake up grandma",
+    "b": "Grab my sister and run"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 0,
+      "color": "#ffffff"
+    },
+    "grandma": {
+      "voice": "en-GB-SoniaNeural",
+      "pitch": "-6Hz",
+      "rate": -10,
+      "color": "#7fe3ff"
+    },
+    "sis": {
+      "voice": "en-US-AnaNeural",
+      "pitch": "+0Hz",
+      "rate": -4,
+      "color": "#9dff8a"
+    },
+    "thing": {
+      "voice": "en-US-ChristopherNeural",
+      "pitch": "-4Hz",
+      "rate": 0,
+      "fx": "monster",
+      "color": "#ff2a3a"
+    }
+  },
+  "music_style": "dread",
+  "label_style": "speech",
+  "duration": [
+    52,
+    78
+  ],
+  "scenes": [
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "Three thirty three. Three knocks. From *inside* the wall.",
+      "action": "lr_knock",
+      "shot": "low_angle",
+      "card": "3:33 AM",
+      "boom": true
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "When we moved in with grandma, she gave us exactly one rule.",
+      "action": "lr_goodbye",
+      "shot": "medium"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "If something knocks at three thirty three, never knock back. Never.",
+      "action": "lr_goodbye",
+      "shot": "closeup",
+      "speaker": "grandma",
+      "say": "NEVER KNOCK BACK."
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "For a month, we heard it every night. Three knocks. Then silence.",
+      "action": "lr_couch",
+      "shot": "medium"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "Tonight my little sister couldn't sleep. She was standing by the wall.",
+      "action": "lr_hold",
+      "shot": "medium"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "Knock knock knock. And before I could stop her, she knocked *back*.",
+      "action": "lr_knock",
+      "shot": "closeup"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "Silence. Then the knocks started moving. Along the wall. Up the stairs.",
+      "action": "lr_upstairs",
+      "shot": "medium",
+      "boom": true
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "Found you.",
+      "action": "lr_upstairs",
+      "shot": "closeup",
+      "speaker": "thing",
+      "say": "FOUND YOU."
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "I grabbed my phone and texted grandma. She was upstairs. Asleep.",
+      "action": "lr_phone",
+      "shot": "medium",
+      "chat": [
+        [
+          "me",
+          "grandma wake up"
+        ],
+        [
+          "me",
+          "she knocked back"
+        ],
+        [
+          "them",
+          "dont come upstairs"
+        ],
+        [
+          "them",
+          "im not in my room"
+        ]
+      ]
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "Then something knocked on the inside of the front door. And grandma's voice said: open up, sweetie.",
+      "action": "lr_knock",
+      "shot": "medium",
+      "speaker": "grandma"
+    },
+    {
+      "setting": "livingroom",
+      "mood": "indoor_lr",
+      "partner": "sister",
+      "narration": "Grandma's not in her room. Something is at the door. Do I wake her up, or grab my sister and run? Tell me.",
+      "action": "lr_hold",
+      "shot": "closeup"
+    }
+  ]
+}

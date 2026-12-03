@@ -237,10 +237,17 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
                 members.append(Figure(_npc(lib, rng), pos, anim="point", phase=float(rng.uniform(0, 3)), face_target=stage))
         else:
             count = 14 if action == "crowd" else 18
+            spread = 1.2 if setting_name.startswith("city_") else 2.3  # keep the camera side free
             for i in range(count):
-                ang = facing_cam + math.pi + rng.uniform(-2.3, 2.3)
+                ang = facing_cam + math.pi + rng.uniform(-spread, spread)
                 r = rng.uniform(4.5, 10.0)
                 pos = stage + np.array([math.sin(ang), 0, math.cos(ang)]) * r
+                if setting_name.startswith("city_"):  # spread along the sidewalk, never into the street or a wall
+                    from . import city as _cty
+                    street_dir = 1.0 if stage[2] - _cty.CITY[2] < 0 else -1.0
+                    cam_sign = 1.0 if math.sin(yaw) >= 0 else -1.0  # the street camera sits on this x side
+                    side_x = rng.uniform(1.6, 7.5) * (-cam_sign if i % 4 else cam_sign * 0.6)
+                    pos = stage + np.array([side_x, 0.0, -street_dir * rng.uniform(0.3, 2.2)])
                 anim = "cheer" if action == "celebrate" else str(rng.choice(["idle", "talk", "point", "idle"]))
                 members.append(Figure(_npc(lib, rng), pos, anim=anim, phase=float(rng.uniform(0, 5)), face_target=stage))
         return Group(members, 0), 0.5
@@ -248,7 +255,7 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
     if action == "duo":
         friend_pos = stage + np.array([math.sin(facing_cam + 1.4), 0.0, math.cos(facing_cam + 1.4)]) * 2.4
         if setting_name.startswith("city_"):  # side by side on the sidewalk, not inside a facade
-            friend_pos = stage + np.array([2.3, 0.0, 0.4])
+            friend_pos = stage + np.array([1.7, 0.0, 0.4])
         hero_fig = Figure(hero, stage.copy(), anim="talk", face_target=friend_pos)
         partner = scene.partner if scene is not None else ""
         friend = Figure(lib.figure(partner) if partner else _npc(lib, rng), friend_pos, anim="talk", phase=1.1,
@@ -1356,6 +1363,13 @@ class Director:
             fsize = float(getattr(storyboard, "figure_size", 1.0) or 1.0)
             if abs(fsize - 1.0) > 1e-3 and isinstance(actor, Group):
                 _scale_figures(actor, fsize)
+            if scene.sizes and isinstance(actor, Group):  # someone is tiny (or huge) in this scene
+                for m in actor.members:
+                    if isinstance(m, Figure) and m.parts:
+                        key = next(iter(m.parts.values()), "")
+                        name = key[4:].rsplit("_", 1)[0] if key.startswith("fig_") else ""
+                        if name in scene.sizes:
+                            _scale_figures(Group([m], 0), scene.sizes[name])
             target = mood_lib.get(scene.mood)
             flashes = []
             if target.lightning > 0:
@@ -1721,7 +1735,8 @@ class Director:
             for i, (st, shot, yaw) in enumerate(list(ps.shots)):
                 if (shot in ("pov", "medium_low") or ps.scene.action in ("faceoff", "krampus_interview")
                         or ps.scene.action in LR_ACTIONS or ps.scene.action in CITY_ACTIONS
-                        or ps.scene.action in SCHOOL_ACTIONS):
+                        or ps.scene.action in SCHOOL_ACTIONS
+                    or (ps.scene.setting.startswith("city_") and ps.scene.action in ("alone", "duo", "crowd", "walk"))):
                     # composed on purpose (fixed living-room cameras, POV, the giant face-off)
                     continue
                 end = ps.shots[i + 1][0] if i + 1 < len(ps.shots) else ps.duration
@@ -2023,7 +2038,7 @@ class Director:
         e = u * u * (3 - 2 * u)
         p = ps.actor.focus(local)
         side_z = 1.0 if p[2] - cty.CITY[2] < 0 else -1.0  # from the sidewalk towards the middle of the avenue
-        f = np.array([0.25 * math.sin(ps.yaw), 0.0, side_z])
+        f = np.array([0.75 if math.sin(ps.yaw) >= 0 else -0.75, 0.0, side_z])  # diagonal: the street recedes
         f /= np.linalg.norm(f)
         side = np.array([f[2], 0.0, -f[0]])
         up = np.array([0.0, 1.0, 0.0])
@@ -2035,7 +2050,7 @@ class Director:
             ang = 0.6 * u
             orbit = f * math.cos(ang) + side * math.sin(ang)
             return Camera(tuple(p + orbit * (14.0 + 6.0 * e) + up * (11.0 + 6.0 * e)), tuple(p + up * 0.5), 58)
-        if shot in ("side_track", "player_cam"):  # down the street: buildings and traffic recede behind him
+        if shot in ("side_track", "player_cam") and ps.scene.action != "duo":  # down the street
             along = np.array([-1.0, 0.0, 0.0])  # the partner always stands on the +x side: never shoot through them
             return Camera(tuple(p + along * (9.0 - 1.5 * e) + f * 1.2 + up * 1.6), tuple(p - along * 6.0 - up * 0.4), 56)
         return Camera(tuple(p + f * (9.5 - 1.5 * e) + side * (2.0 * math.sin(u * 2.0)) + up * 1.4), tuple(p - up * 0.2), 56)

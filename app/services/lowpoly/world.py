@@ -117,7 +117,7 @@ SETTINGS: dict[str, Setting] = {
     "city_plaza": Setting("city_plaza", (1500.0, -1476.0), "x", -1500.0, 2.95,
                           "(big city) the plaza with the giant golden zero monument and the city hall",
                           clear_radius=0.0),
-    "city_avenue": Setting("city_avenue", (1410.0, -1503.0), "x", -1500.0, 1.9,
+    "city_avenue": Setting("city_avenue", (1410.0, -1510.5), "x", -1500.0, 1.9,
                            "(big city) the busy avenue between the skyscrapers", clear_radius=0.0),
     "city_crossing": Setting("city_crossing", (1560.0, -1509.0), "x", -1500.0, 0.8,
                              "(big city) the crossroads with traffic lights and crosswalks", clear_radius=0.0),

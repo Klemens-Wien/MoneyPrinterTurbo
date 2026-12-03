@@ -1,0 +1,162 @@
+{
+  "title": "In This Town, Every Lie Makes You Shorter. My Dad Is 30 cm Tall.",
+  "language": "en",
+  "description": "Every lie = 1 cm shorter. Politicians fit in your pocket. My dad is 30 cm tall. Then I asked him one question… 😳",
+  "hashtags": [
+    "Shorts",
+    "inthistown",
+    "funny",
+    "story",
+    "plottwist",
+    "animation"
+  ],
+  "question": {
+    "text": "What should I do?",
+    "a": "Lie to save him",
+    "b": "Tell the truth"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "en-US-BrianMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 6,
+      "color": "#ffffff"
+    },
+    "dad": {
+      "voice": "en-US-GuyNeural",
+      "pitch": "+30Hz",
+      "rate": 12,
+      "color": "#ffd84a"
+    },
+    "mayor": {
+      "voice": "en-US-ChristopherNeural",
+      "pitch": "+40Hz",
+      "rate": 10,
+      "color": "#7fe3ff"
+    }
+  },
+  "figure_size": 0.8,
+  "music_style": "hype",
+  "label_style": "speech",
+  "duration": [
+    50,
+    74
+  ],
+  "scenes": [
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "In this town, every lie makes you one centimeter shorter. Forever.",
+      "action": "crowd",
+      "shot": "aerial_orbit",
+      "boom": true
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Kids are tall. Teachers are medium. And politicians? You could fit them in your *pocket*.",
+      "action": "mayor_speech",
+      "shot": "medium",
+      "reply": "12 cm",
+      "sizes": {
+        "mayor": 0.12
+      },
+      "npc_label": "-"
+    },
+    {
+      "setting": "city_crossing",
+      "mood": "day",
+      "narration": "My dad is thirty centimeters tall. He says it's genetics.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "dad",
+      "sizes": {
+        "dad": 0.42
+      }
+    },
+    {
+      "setting": "city_crossing",
+      "mood": "day",
+      "narration": "It's genetics, buddy.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "dad",
+      "sizes": {
+        "dad": 0.42
+      },
+      "speaker": "dad",
+      "say": "IT'S GENETICS!"
+    },
+    {
+      "setting": "city_crossing",
+      "mood": "day",
+      "narration": "He just got a little shorter.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "dad",
+      "sizes": {
+        "dad": 0.4
+      }
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "I've never told a lie. I'm the tallest kid in school. People ask me to get stuff from shelves.",
+      "action": "walk",
+      "shot": "side_track",
+      "sizes": {
+        "hero": 1.25
+      }
+    },
+    {
+      "setting": "city_home",
+      "mood": "day",
+      "narration": "Then my mom asked me one question: do you like my cooking?",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "mom",
+      "sizes": {
+        "hero": 1.25
+      },
+      "say": "DO YOU LIKE MY COOKING?"
+    },
+    {
+      "setting": "city_home",
+      "mood": "day",
+      "narration": "If I say yes, I shrink. If I say no, she cries. And then dad whispered from my pocket:",
+      "action": "duo",
+      "shot": "medium",
+      "sizes": {
+        "dad": 0.38,
+        "hero": 1.25
+      },
+      "boom": true,
+      "partner": "dad"
+    },
+    {
+      "setting": "city_home",
+      "mood": "day",
+      "narration": "Son, I've been lying for you your whole life. Every centimeter. So you'd never have to.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "dad",
+      "sizes": {
+        "dad": 0.38,
+        "hero": 1.25
+      },
+      "speaker": "dad"
+    },
+    {
+      "setting": "city_home",
+      "mood": "day",
+      "narration": "One lie could save him a centimeter. One truth could break her heart. What do I do? Tell me.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "dad",
+      "sizes": {
+        "dad": 0.38,
+        "hero": 1.25
+      }
+    }
+  ]
+}

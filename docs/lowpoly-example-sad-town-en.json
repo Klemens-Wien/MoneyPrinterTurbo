@@ -1,0 +1,149 @@
+{
+  "title": "In This Town, It's Illegal To Be Sad. I Haven't Smiled In 3 Days.",
+  "language": "en",
+  "description": "Every morning the town checks your face. Not smiling? Fine. Twice? You disappear. I haven't smiled in 3 days… 😐",
+  "hashtags": [
+    "Shorts",
+    "inthistown",
+    "story",
+    "plottwist",
+    "animation",
+    "mystery"
+  ],
+  "question": {
+    "text": "What do I do?",
+    "a": "Fake a smile",
+    "b": "Stay sad"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 4,
+      "color": "#ffffff"
+    },
+    "mayor": {
+      "voice": "en-US-GuyNeural",
+      "pitch": "+0Hz",
+      "rate": 6,
+      "color": "#ffd84a"
+    },
+    "kid": {
+      "voice": "en-US-AnaNeural",
+      "pitch": "+0Hz",
+      "rate": 0,
+      "color": "#9dff8a"
+    }
+  },
+  "npc_labels": {
+    "default": [
+      "HAPPY 98%",
+      "HAPPY 100%",
+      "HAPPY 95%",
+      "HAPPY 99%",
+      "HAPPY 97%"
+    ],
+    "real": [
+      "SO TIRED",
+      "I MISS HER",
+      "HELP ME",
+      "I'M SCARED",
+      "NOT OKAY"
+    ]
+  },
+  "hero_label": "!SAD 12%",
+  "label_scale": 1.3,
+  "max_labels": 5,
+  "figure_size": 0.75,
+  "music_style": "mystery",
+  "duration": [
+    52,
+    76
+  ],
+  "scenes": [
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "In this town, it's illegal to be sad. Every face gets scanned. Every morning.",
+      "action": "crowd",
+      "shot": "aerial_orbit"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "Ninety eight percent happy. One hundred. Ninety five. Everyone smiles. All day.",
+      "action": "walk",
+      "shot": "side_track"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Below seventy, you get a warning. Twice, and you're taken to the Smile Center. Nobody comes back sad.",
+      "action": "mayor_speech",
+      "shot": "medium",
+      "reply": "HAPPY 100%",
+      "npc_label": "-"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Nobody comes back at *all*, actually.",
+      "action": "mayor_speech",
+      "shot": "closeup",
+      "reply": "HAPPY 100%",
+      "npc_label": "-"
+    },
+    {
+      "setting": "city_home",
+      "mood": "overcast",
+      "narration": "Three days ago, my dog died. My score is twelve percent.",
+      "action": "alone",
+      "shot": "closeup",
+      "hero_label": "!SAD 12%"
+    },
+    {
+      "setting": "city_crossing",
+      "mood": "overcast",
+      "narration": "Today a little girl stopped in front of me. She wasn't smiling either.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "sister",
+      "hero_label": "!SAD 12%"
+    },
+    {
+      "setting": "city_crossing",
+      "mood": "overcast",
+      "narration": "Want to know a secret? Look at their eyes. Not their mouths.",
+      "action": "duo",
+      "shot": "closeup",
+      "partner": "sister",
+      "speaker": "kid",
+      "hero_label": "!SAD 12%"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "overcast",
+      "narration": "So I looked. And above every smile, I could suddenly read what they *really* felt.",
+      "action": "crowd",
+      "shot": "medium",
+      "npc_label": "@real"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "overcast",
+      "narration": "So tired. I miss her. Help me. The whole town was sad. They were just better at hiding it.",
+      "action": "crowd",
+      "shot": "pull_back",
+      "npc_label": "@real",
+      "boom": true
+    },
+    {
+      "setting": "city_home",
+      "mood": "sunset",
+      "narration": "Tomorrow is my second scan. Do I fake a smile like everyone else, or stay sad and see what happens? Tell me.",
+      "action": "alone",
+      "shot": "medium",
+      "hero_label": "!SAD 12%"
+    }
+  ]
+}
