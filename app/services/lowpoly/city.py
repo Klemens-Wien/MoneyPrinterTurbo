@@ -323,7 +323,7 @@ def build_static(seed: int = 11) -> tuple[np.ndarray, list]:
                     _traffic_light(mb, cx + sx * 8.5, sz * (AVENUE_HALF + 1.2))
         for x in np.arange(-270, 270, 11.0):  # parked cars along both curbs
             for side in (-1, 1):
-                if all(abs(x - c) > 14 for c in (-60, 60)) and abs(x) > 16 and rng.random() < 0.55:
+                if all(abs(x - c) > 14 for c in (-60, 60, -90, 96)) and abs(x) > 16 and rng.random() < 0.55:
                     _car(mb, float(x), side * (AVENUE_HALF - 1.4), 0.0, rng)
         for x in np.arange(-250, 251, 46.0):  # bus stops, both sides
             for side in (-1, 1):

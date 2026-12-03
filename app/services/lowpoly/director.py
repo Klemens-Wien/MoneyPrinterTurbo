@@ -227,7 +227,12 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
         return Group(members, 0), 0.45
 
     if action in ("crowd", "celebrate", "argue"):
-        hero_fig = Figure(hero, stage, heading=facing_cam + 0.35,
+        hheading = facing_cam + 0.35
+        if setting_name.startswith("city_"):
+            from . import city as _cty
+            sz = 1.0 if stage[2] - _cty.CITY[2] < 0 else -1.0
+            hheading = math.atan2((0.75 if math.sin(yaw) >= 0 else -0.75), sz)
+        hero_fig = Figure(hero, stage, heading=hheading,
                           anim={"crowd": "talk", "celebrate": "cheer", "argue": "talk"}[action])
         members = [hero_fig]
         if action == "argue":
@@ -339,7 +344,12 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
     if action in ("alone", "wave"):
         sad = mood in ("storm", "night", "overcast")
         anim = "wave" if action == "wave" else ("sad" if sad else "idle")
-        return Group([Figure(hero, stage, heading=facing_cam, anim=anim)], 0), 0.4
+        heading = facing_cam
+        if setting_name.startswith("city_"):  # face the street (where the camera is), a little diagonal
+            from . import city as _cty
+            sz = 1.0 if stage[2] - _cty.CITY[2] < 0 else -1.0
+            heading = math.atan2((0.75 if math.sin(yaw) >= 0 else -0.75), sz)
+        return Group([Figure(hero, stage, heading=heading, anim=anim)], 0), 0.4
 
     if action in ("build", "collapse"):
         ang = facing_cam + math.pi + 0.5
@@ -2040,12 +2050,16 @@ class Director:
         side_z = 1.0 if p[2] - cty.CITY[2] < 0 else -1.0  # from the sidewalk towards the middle of the avenue
         f = np.array([0.75 if math.sin(ps.yaw) >= 0 else -0.75, 0.0, side_z])  # diagonal: the street recedes
         f /= np.linalg.norm(f)
+        fw = ps.actor.forward(local)  # prefer the side the person faces, so we see faces, not backs
+        if abs(fw[0]) > 0.3:
+            f = np.array([0.75 if fw[0] > 0 else -0.75, 0.0, side_z])
+            f /= np.linalg.norm(f)
         side = np.array([f[2], 0.0, -f[0]])
         up = np.array([0.0, 1.0, 0.0])
         if shot in ("closeup", "dolly_in"):
-            return Camera(tuple(p + f * (3.6 - 0.6 * e) + side * 0.6 + up * 0.2), tuple(p + up * 0.1), 48)
+            return Camera(tuple(p + f * (5.0 - 0.6 * e) + side * 0.5 + up * 0.25), tuple(p + up * 0.05), 42)
         if shot in ("low_angle", "crane_up"):
-            return Camera(tuple(p + f * 5.0 + side * 1.2 - up * 1.0), tuple(p + up * 1.4), 60)
+            return Camera(tuple(p + f * 6.0 + side * 1.2 - up * 0.8), tuple(p + up * 1.2), 58)
         if shot in ("aerial_orbit", "pull_back", "top_down", "flyover"):  # drone shot over the avenue
             ang = 0.6 * u
             orbit = f * math.cos(ang) + side * math.sin(ang)
