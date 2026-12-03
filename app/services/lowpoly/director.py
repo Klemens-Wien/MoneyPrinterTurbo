@@ -1678,6 +1678,8 @@ class Director:
 
     def _assign_labels(self, actor: Actor, scene: Scene, board: Storyboard) -> None:
         hero_label = scene.hero_label or getattr(board, "hero_label", "")
+        if hero_label == "-":  # explicitly no label in this scene
+            hero_label = ""
         npc_labels = getattr(board, "npc_labels", {}) or {}
         hero_parts = self.library.figure("hero")
         members = actor.members if isinstance(actor, Group) else [actor]
@@ -2105,7 +2107,7 @@ class Director:
             return None
         m = man.focus(local)
         k_sz = max(man.size, 0.3)  # a tiny person gets a tiny, close camera
-        if k_sz < 0.9:
+        if k_sz < 0.6:
             if shot in ("closeup", "dolly_in", "low_angle", "crane_up"):
                 return Camera(tuple(m + f * (3.0 * k_sz + 0.6) + up * 0.1), tuple(m), 40)
             return Camera(tuple(m + f * (9.0 * k_sz + 2.0) + side * 1.0 + up * (1.0 * k_sz + 0.5)), tuple(m - up * 0.2), 52)
