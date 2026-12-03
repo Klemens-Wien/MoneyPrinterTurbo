@@ -214,6 +214,12 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
         d = np.array([math.sin(heading), 0.0, math.cos(heading)])
         start = stage - d * speed * duration / 2
         side = np.array([d[2], 0.0, -d[0]])
+        if setting_name.startswith("city_"):  # walk along the sidewalk, the buddy on the building side
+            from . import city as _cty
+            street_dir = 1.0 if stage[2] - _cty.CITY[2] < 0 else -1.0
+            d = np.array([1.0 if math.sin(yaw) < 0 else -1.0, 0.0, 0.0])
+            start = stage - d * speed * duration / 2
+            side = np.array([0.0, 0.0, -street_dir])
         members: list[Actor] = [Figure(hero, start, anim=action, path=LinePath(start, d, speed))]
         if action == "walk":
             buddy, size = (lib.figure("sister"), 0.72) if setting_name == "home" else (_npc(lib, rng), 1.0)
@@ -2098,6 +2104,11 @@ class Director:
         if man is None:
             return None
         m = man.focus(local)
+        k_sz = max(man.size, 0.3)  # a tiny person gets a tiny, close camera
+        if k_sz < 0.9:
+            if shot in ("closeup", "dolly_in", "low_angle", "crane_up"):
+                return Camera(tuple(m + f * (3.0 * k_sz + 0.6) + up * 0.1), tuple(m), 40)
+            return Camera(tuple(m + f * (9.0 * k_sz + 2.0) + side * 1.0 + up * (1.0 * k_sz + 0.5)), tuple(m - up * 0.2), 52)
         if action == "hat_walk":
             f = np.array([math.sin(ps.yaw), 0.0, math.cos(ps.yaw)])
         if shot in ("closeup", "dolly_in") and action != "hat_walk":  # a walking man walks into a close camera
