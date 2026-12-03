@@ -56,8 +56,8 @@
     {
       "narration": "The first night, the radio woke me up. Just static. Then a voice. Counting down.",
       "setting": "cabin",
-      "action": "cabin_radio",
-      "shot": "closeup",
+      "action": "cabin_window",
+      "shot": "medium",
       "mood": "indoor_lr"
     },
     {
@@ -80,7 +80,7 @@
       "narration": "Night eight. Two. Something was standing at the edge of the trees.",
       "setting": "wild_clearing",
       "action": "wild_porch",
-      "shot": "closeup",
+      "shot": "medium",
       "mood": "night",
       "variant": "thing",
       "card": "Night 8"
@@ -95,8 +95,8 @@
     {
       "narration": "Night nine. Three A.M. The radio turned on.",
       "setting": "cabin",
-      "action": "cabin_radio",
-      "shot": "medium",
+      "action": "cabin_door",
+      "shot": "closeup",
       "mood": "indoor_lr",
       "card": "Night 9"
     },
@@ -121,9 +121,10 @@
     {
       "narration": "Do I answer the radio, or pull the battery it doesn't even have? Tell me.",
       "setting": "cabin",
-      "action": "cabin_radio",
-      "shot": "medium",
-      "mood": "indoor_lr"
+      "action": "cabin_hide",
+      "shot": "closeup",
+      "mood": "indoor_lr",
+      "variant": "feet"
     }
   ]
 }
