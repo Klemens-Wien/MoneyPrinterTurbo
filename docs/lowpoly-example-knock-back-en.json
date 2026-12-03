@@ -57,7 +57,8 @@
       "action": "lr_knock",
       "shot": "low_angle",
       "card": "3:33 AM",
-      "boom": true
+      "boom": true,
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -65,7 +66,8 @@
       "partner": "sister",
       "narration": "When we moved in with grandma, she gave us exactly one rule.",
       "action": "lr_goodbye",
-      "shot": "medium"
+      "shot": "medium",
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -75,7 +77,8 @@
       "action": "lr_goodbye",
       "shot": "closeup",
       "speaker": "grandma",
-      "say": "NEVER KNOCK BACK."
+      "say": "NEVER KNOCK BACK.",
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -83,15 +86,17 @@
       "partner": "sister",
       "narration": "For a month, we heard it every night. Three knocks. Then silence.",
       "action": "lr_couch",
-      "shot": "medium"
+      "shot": "medium",
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
       "mood": "indoor_lr",
       "partner": "sister",
       "narration": "Tonight my little sister couldn't sleep. She was standing by the wall.",
-      "action": "lr_hold",
-      "shot": "medium"
+      "action": "lr_couch",
+      "shot": "medium",
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -99,7 +104,8 @@
       "partner": "sister",
       "narration": "Knock knock knock. And before I could stop her, she knocked *back*.",
       "action": "lr_knock",
-      "shot": "closeup"
+      "shot": "closeup",
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -108,7 +114,8 @@
       "narration": "Silence. Then the knocks started moving. Along the wall. Up the stairs.",
       "action": "lr_upstairs",
       "shot": "medium",
-      "boom": true
+      "boom": true,
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -118,7 +125,8 @@
       "action": "lr_upstairs",
       "shot": "closeup",
       "speaker": "thing",
-      "say": "FOUND YOU."
+      "say": "FOUND YOU.",
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -144,7 +152,8 @@
           "them",
           "im not in my room"
         ]
-      ]
+      ],
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -153,7 +162,8 @@
       "narration": "Then something knocked on the inside of the front door. And grandma's voice said: open up, sweetie.",
       "action": "lr_knock",
       "shot": "medium",
-      "speaker": "grandma"
+      "speaker": "grandma",
+      "parent": "grandma"
     },
     {
       "setting": "livingroom",
@@ -161,7 +171,9 @@
       "partner": "sister",
       "narration": "Grandma's not in her room. Something is at the door. Do I wake her up, or grab my sister and run? Tell me.",
       "action": "lr_hold",
-      "shot": "closeup"
+      "shot": "closeup",
+      "parent": "grandma"
     }
-  ]
+  ],
+  "chat_name": "Grandma"
 }

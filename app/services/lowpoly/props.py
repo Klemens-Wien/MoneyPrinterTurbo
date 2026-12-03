@@ -310,6 +310,8 @@ FINN_COLORS = {  # the new kid: red hair, teal hoodie
 }
 
 HERO_VARIANTS = {
+    "grandma": {"skin": hex_color("#f0c8a8"), "shirt": hex_color("#8a5a9a"), "pants": hex_color("#4a4a58"),
+                "hair": hex_color("#e8e8ec"), "cap": False},
     "teacher": {"skin": hex_color("#e8b98a"), "shirt": hex_color("#7a5a3a"), "pants": hex_color("#3a3a44"),
                 "hair": hex_color("#5a5a5a"), "cap": False},
     "principal": {"skin": hex_color("#d8a878"), "shirt": hex_color("#2b2f45"), "pants": hex_color("#2b2f45"),
