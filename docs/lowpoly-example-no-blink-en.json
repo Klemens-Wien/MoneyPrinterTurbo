@@ -1,0 +1,154 @@
+{
+  "title": "My Best Friend Hasn't Blinked Since Tuesday.",
+  "language": "en",
+  "description": "Our school has one rule: if someone stops blinking, never tell them you noticed. My best friend stopped on Tuesday… 👁️",
+  "hashtags": [
+    "Shorts",
+    "horrorstory",
+    "creepy",
+    "school",
+    "plottwist",
+    "animation"
+  ],
+  "question": {
+    "text": "What do I do?",
+    "a": "Pretend I didn't notice",
+    "b": "Run"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "en-US-BrianMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": -2,
+      "color": "#ffffff"
+    },
+    "max": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": -8,
+      "color": "#9dff8a"
+    },
+    "teacher": {
+      "voice": "en-US-GuyNeural",
+      "pitch": "-2Hz",
+      "rate": -6,
+      "color": "#ffd84a"
+    }
+  },
+  "music_style": "dread",
+  "label_style": "speech",
+  "look": "cinematic",
+  "figure_size": 0.75,
+  "duration": [
+    54,
+    80
+  ],
+  "scenes": [
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "My best friend hasn't blinked since Tuesday. I counted.",
+      "action": "class_friend",
+      "shot": "closeup",
+      "no_blink": [
+        "max"
+      ]
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "Our school has exactly one rule they never write down. If someone stops blinking, never tell them you *noticed*.",
+      "action": "class_intro",
+      "shot": "medium"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "Max and I have sat together since first grade. He talks too much. He laughs at everything.",
+      "action": "class_pair",
+      "shot": "medium"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "On Tuesday, he came back from the nurse's office. Quiet. Smiling. And he didn't blink.",
+      "action": "class_pair",
+      "shot": "medium",
+      "no_blink": [
+        "max"
+      ],
+      "card": "Tuesday"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "Clue number one. He didn't eat lunch. Clue number two. He knew every answer on a test we never studied for.",
+      "action": "class_friend",
+      "shot": "closeup",
+      "no_blink": [
+        "max"
+      ]
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "Clue number three. When the teacher called his name, he didn't turn his head. His eyes turned first.",
+      "action": "class_teacher",
+      "shot": "closeup",
+      "speaker": "teacher"
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "Today he leaned over and whispered.",
+      "action": "class_shock",
+      "shot": "closeup",
+      "no_blink": [
+        "max"
+      ]
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "You noticed. Didn't you?",
+      "action": "class_friend",
+      "shot": "closeup",
+      "no_blink": [
+        "max"
+      ],
+      "speaker": "max",
+      "say": "YOU NOTICED."
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "I looked around the room to find help. And that's when I realized. Nobody in class was blinking. Except me.",
+      "action": "class_intro",
+      "shot": "low_angle",
+      "no_blink": [
+        "all"
+      ],
+      "boom": true
+    },
+    {
+      "setting": "classroom",
+      "mood": "school",
+      "partner": "max",
+      "narration": "Thirty kids. One teacher. All staring at me. Do I pretend I didn't notice, or run? Tell me.",
+      "action": "class_pair",
+      "shot": "medium",
+      "no_blink": [
+        "all"
+      ]
+    }
+  ]
+}

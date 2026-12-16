@@ -54,7 +54,11 @@ class ActorLibrary:
             parts["hat"] = props.hat_builder()
             return {p_name: self._store(f"fig_{variant}_{p_name}", b) for p_name, b in parts.items()}
         if all(k in self.meshes for k in keys):
-            return {p: k for k, p in keys.items()}
+            out = {p: k for k, p in keys.items()}
+            for extra in ("face_lids", "face_mouth", "head_glow", "arm_l_glow", "arm_r_glow"):
+                if f"fig_{variant}_{extra}" in self.meshes:
+                    out[extra] = f"fig_{variant}_{extra}"
+            return out
         if variant == "legend":  # the cool new kid: white hair, black hoodie, sunglasses (indoors)
             parts = props.figure_parts(props.HERO_VARIANTS["legend"])
             parts["head"].box((0, 0.5, 0.41), (0.74, 0.17, 0.05), hex_color("#0c0c10"))
@@ -278,6 +282,8 @@ class Figure(Actor):
     label_unfrozen: str = ""
     tint: tuple = (1.0, 1.0, 1.0)  # colour multiplier (e.g. a pale glow for ghosts)
     throw_at: float | None = None  # "throw" / "shoot" animations release the ball at this time
+    mouth: Callable[[float], float] | None = None  # 0..1 how open the mouth is (talking), local time
+    blink: bool = True  # people blink every few seconds (things that pretend to be people don't)
     hat_off_at: float | None = None  # the hat is blown off at this time
     label_at: float | None = None  # show label_late from this time on (e.g. the number under the hat)
     label_late: str = ""
@@ -452,6 +458,21 @@ class Figure(Actor):
             grey = 1.0 - (t - self.unfreeze_at) / 0.5  # colour flows back
         out = []
         for part, key in self.parts.items():
+            if part.startswith("face_"):  # eyelids and the open mouth ride on the head
+                hx, hy, hz = props.FIGURE_PIVOTS["head"]
+                head_m = base @ translate(hx, hy, hz) @ rot["head"]
+                if part == "face_lids":
+                    period = 3.1 + (self.phase * 1.37) % 2.2
+                    if not self.blink or frozen or ((t + self.phase * 2.3) % period) > 0.12:
+                        continue
+                    out.append(Draw(key, head_m, tint, grey))
+                elif part == "face_mouth":
+                    o = self.mouth(t) if (self.mouth is not None and not frozen) else 0.0
+                    if o < 0.08:
+                        continue
+                    out.append(Draw(key, head_m @ translate(0, 0.27, 0) @ scale(1.0, 0.25 + 0.95 * o, 1.0)
+                                    @ translate(0, -0.27, 0), tint, grey))
+                continue
             base_part = part[:-5] if part.endswith("_glow") else part
             px, py, pz = props.FIGURE_PIVOTS[base_part]
             if part == "hat":

@@ -89,6 +89,7 @@ uniform float u_time;
 uniform vec3 u_water_col;
 uniform vec3 u_sky_horizon;
 uniform float u_flash;
+uniform float u_rim;
 uniform float u_alpha;
 uniform float u_window_glow;
 uniform float u_grey;
@@ -162,6 +163,10 @@ void main() {
         if (u_lights_out >= 0.0 && length(v_world.xz) < u_lights_out) lit_window = 0.0;
         col = mix(col, vec3(1.0, 0.78, 0.42) * 1.25, u_window_glow * lit_window);
     }
+    if (u_rim > 0.0 && u_material == 0) {  // rim light: silhouettes catch the sky behind them
+        float rim = pow(1.0 - max(dot(N, normalize(V)), 0.0), 3.0);
+        col += (u_sky_horizon * 0.6 + u_sun_col * 0.4) * rim * u_rim;
+    }
     col += albedo * u_flash * 0.9;
     float d = length(V);
     float fog = 1.0 - exp(-pow(d * u_fog_density, 1.35));
@@ -230,6 +235,7 @@ uniform float u_flash;
 uniform float u_aspect;
 uniform float u_neon;
 uniform float u_outline;
+uniform float u_glow;
 uniform vec2 u_texel;
 out vec4 f_color;
 
@@ -276,7 +282,7 @@ float snow(vec2 uv, float t) {
 void main() {
     vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);
     vec3 col = texture(u_tex, uv).rgb * u_exposure;
-    if (u_neon > 0.0) {  // bloom: bright, saturated pixels bleed light into their surroundings
+    if (u_neon > 0.0 || u_glow > 0.0) {  // bloom: bright pixels bleed light into their surroundings
         vec3 bloom = vec3(0.0);
         float wsum = 0.0;
         for (int i = 0; i < 24; i++) {
@@ -289,7 +295,7 @@ void main() {
             bloom += c * smoothstep(0.55, 1.1, m) * w;
             wsum += w;
         }
-        col += bloom / wsum * 1.8 * u_neon;
+        col += bloom / wsum * (1.8 * u_neon + 0.9 * u_glow);
     }
     if (u_outline > 0.0) {  // outlines: where neighbouring faces differ, draw a thin dark line
         vec3 c0 = texture(u_tex, uv).rgb;
@@ -318,6 +324,12 @@ void main() {
     vec2 q = v_uv - 0.5;
     col *= 1.0 - dot(q * vec2(1.0, 0.8), q * vec2(1.0, 0.8)) * 0.55;
     col += vec3(0.25, 0.27, 0.3) * u_flash;
+    if (u_glow > 0.0) {  // filmic grade: cool teal shadows, warm highlights, a touch more contrast
+        float l3 = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, col * vec3(0.88, 1.0, 1.08), (1.0 - smoothstep(0.15, 0.6, l3)) * 0.55 * u_glow);
+        col = mix(col, col * vec3(1.08, 1.0, 0.9), smoothstep(0.55, 1.0, l3) * 0.45 * u_glow);
+        col = mix(col, smoothstep(0.0, 1.0, col), 0.25 * u_glow);
+    }
     if (u_outline > 0.0) {
         col += (hash(uv * 913.0 + fract(u_time * 7.3)) - 0.5) * 0.035 * u_outline;
     }
@@ -534,6 +546,7 @@ class Renderer:
         self._set(p, "u_water_col", mood.water_color)
         self._set(p, "u_sky_horizon", mood.sky_horizon)
         self._set(p, "u_flash", flash)
+        self._set(p, "u_rim", float(getattr(mood, "rim", 0.0)))
         self._set(p, "u_alpha", 1.0)
         self._set(p, "u_window_glow", float(mood.window_glow))
         self._set(p, "u_lights_out", float(extras.get("lights_out", -1.0)))
@@ -579,6 +592,7 @@ class Renderer:
         self._set(pp, "u_aspect", self.height / self.width)
         self._set(pp, "u_neon", float(getattr(mood, "neon", 0.0)))
         self._set(pp, "u_outline", float(getattr(mood, "outline", 0.0)))
+        self._set(pp, "u_glow", float(getattr(mood, "glow", 0.0)))
         self._set(pp, "u_texel", (1.0 / self.width, 1.0 / self.height))
         self.post_vao.render()
         data = self.out_fbo.read(components=3, alignment=1)

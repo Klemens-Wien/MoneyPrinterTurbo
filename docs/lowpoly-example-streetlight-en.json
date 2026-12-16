@@ -1,0 +1,157 @@
+{
+  "title": "In This Town, The Streetlights Go Out For One Minute At Midnight.",
+  "language": "en",
+  "description": "Whoever is standing under a streetlight when it comes back on… isn't you anymore. Last night my best friend was. 😨",
+  "hashtags": [
+    "Shorts",
+    "inthistown",
+    "horrorstory",
+    "scary",
+    "creepy",
+    "animation"
+  ],
+  "question": {
+    "text": "What do I do?",
+    "a": "Tell his mom",
+    "b": "Play along"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": -2,
+      "color": "#ffffff"
+    },
+    "max": {
+      "voice": "en-US-BrianMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": -4,
+      "color": "#9dff8a"
+    }
+  },
+  "music_style": "dread",
+  "label_style": "speech",
+  "look": "cinematic",
+  "figure_size": 0.78,
+  "duration": [
+    54,
+    80
+  ],
+  "scenes": [
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "In this town, every streetlight goes out at midnight. For exactly one minute.",
+      "action": "crowd",
+      "shot": "aerial_orbit",
+      "card": "11:59 PM"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "The rule is simple. When they come back on, don't be standing under one. Whoever is standing there isn't *you* anymore.",
+      "action": "alone",
+      "shot": "low_angle"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "My best friend Max always laughed about it. He called it the light switch myth.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "max"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "Relax. It's just a story they tell kids.",
+      "action": "duo",
+      "shot": "closeup",
+      "partner": "max",
+      "speaker": "max",
+      "say": "IT'S JUST A STORY."
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "Last night we walked home late. Eleven fifty nine. And Max stopped right under a lamp.",
+      "action": "walk",
+      "shot": "side_track",
+      "partner": "max",
+      "card": "11:59 PM"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "Then everything went black.",
+      "action": "alone",
+      "shot": "closeup",
+      "boom": true
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "When the lights came back on, he was smiling. Same face. Same voice. But something was off.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "max",
+      "no_blink": [
+        "max"
+      ]
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "He didn't blink. Not once. For the entire walk home.",
+      "action": "duo",
+      "shot": "closeup",
+      "partner": "max",
+      "no_blink": [
+        "max"
+      ]
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "night",
+      "narration": "And when we said goodbye, he called me by my full name. Max never does that.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "max",
+      "no_blink": [
+        "max"
+      ],
+      "speaker": "max",
+      "say": "GOODNIGHT, DANIEL."
+    },
+    {
+      "narration": "At home my phone buzzed. A text. From Max.",
+      "setting": "livingroom",
+      "action": "lr_phone",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "partner": "max",
+      "chat": [
+        [
+          "them",
+          "bro where did u go??"
+        ],
+        [
+          "them",
+          "i've been looking for you since midnight"
+        ],
+        [
+          "them",
+          "who was walking next to you?"
+        ]
+      ]
+    },
+    {
+      "narration": "The real Max is still out there. And the thing wearing his face knows where I live. Do I tell his mom, or play along? Tell me.",
+      "setting": "livingroom",
+      "action": "lr_knock",
+      "shot": "medium",
+      "mood": "indoor_lr",
+      "partner": "sister"
+    }
+  ]
+}

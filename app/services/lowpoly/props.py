@@ -310,6 +310,8 @@ FINN_COLORS = {  # the new kid: red hair, teal hoodie
 }
 
 HERO_VARIANTS = {
+    "grandpa": {"skin": hex_color("#e0b090"), "shirt": hex_color("#7a6a4a"), "pants": hex_color("#3a3a44"),
+                "hair": hex_color("#f0f0f0"), "cap": False},
     "grandma": {"skin": hex_color("#f0c8a8"), "shirt": hex_color("#8a5a9a"), "pants": hex_color("#4a4a58"),
                 "hair": hex_color("#e8e8ec"), "cap": False},
     "teacher": {"skin": hex_color("#e8b98a"), "shirt": hex_color("#7a5a3a"), "pants": hex_color("#3a3a44"),
@@ -400,6 +402,14 @@ def figure_parts(colors: dict) -> dict[str, MeshBuilder]:
     else:
         head.box((0, 0.86, -0.04), (0.84, 0.2, 0.86), colors["hair"])
         head.box((0, 0.55, -0.38), (0.84, 0.5, 0.12), colors["hair"])
+    # animated face parts (drawn on top of the head): eyelids for blinking, an open mouth for talking
+    lids = MeshBuilder()
+    for x in (-0.17, 0.17):
+        lids.box((x, 0.5, 0.415), (0.15, 0.19, 0.03), colors["skin"])
+    parts["face_lids"] = lids
+    mouth = MeshBuilder()
+    mouth.box((0, 0.27, 0.418), (0.24, 0.13, 0.03), hex_color("#2a0c0c"))
+    parts["face_mouth"] = mouth
     for side, name in ((-1, "arm_l"), (1, "arm_r")):
         parts[name].box((0, -0.32, 0), (0.38, 0.7, 0.42), colors["shirt"])
         parts[name].box((0, -0.8, 0), (0.34, 0.3, 0.38), colors["skin"])

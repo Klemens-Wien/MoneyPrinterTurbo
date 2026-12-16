@@ -54,6 +54,46 @@ def _slug(text: str) -> str:
     return slug[:48] or "story"
 
 
+def _animate_mouths(director, words) -> None:
+    """Whoever says a line in a scene moves their mouth with the spoken words (talking faces)."""
+    import math as _m
+
+    from .actors import Figure
+    from .director import Group
+
+    for ps in director.scenes:
+        sp = ps.scene.speaker or "narrator"
+        if sp == "narrator":
+            continue
+        spans = [(w.start - ps.start, w.end - ps.start) for w in words if ps.start <= w.start < ps.end]
+        if not spans:
+            continue
+        mem = ps.actor.members if isinstance(ps.actor, Group) else [ps.actor]
+        figs = [m for m in mem if isinstance(m, Figure) and m.parts and "face_mouth" in m.parts]
+        if not figs:
+            continue
+
+        def name_of(m):
+            key = next(iter(m.parts.values()), "")
+            return key[4:].rsplit("_", 1)[0] if key.startswith("fig_") else ""
+
+        talker = next((m for m in figs if m.label_locked and m.label), None)
+        talker = talker or next((m for m in figs if name_of(m) == sp or sp.startswith(name_of(m))), None)
+        talker = talker or next((m for m in figs if m.anim == "talk" and name_of(m) != "hero"), None)
+        talker = talker or next((m for m in figs if name_of(m) not in ("hero",) and not name_of(m).startswith("npc")),
+                                None)
+        if talker is None:
+            continue
+
+        def mouth(t, spans=spans):
+            for a, b in spans:
+                if a <= t <= b:
+                    return 0.45 + 0.55 * abs(_m.sin((t - a) * 17.0))
+            return 0.0
+
+        talker.mouth = mouth
+
+
 def _scene_durations(clips: list[narration.Clip], gap: float, duration_range=DURATION_RANGE) -> list[float]:
     durations = [c.duration + gap for c in clips]
     total = sum(durations)
@@ -167,6 +207,7 @@ def generate(opts: Options) -> dict:
                     if ps.start <= w.start < ps.end:
                         w.color = rgb
     cap.to_srt(timed, os.path.join(work, "captions.srt"))
+    _animate_mouths(director, words)
 
     countdowns = [overlays.Countdown(opts.width, opts.height, ps.scene.countdown, ps.start + 0.2, ps.end,
                                      title="" if (ps.scene.wyr or ps.scene.doors) else (ps.scene.card or ""),
@@ -262,6 +303,8 @@ def generate(opts: Options) -> dict:
             cam, mood, draws, flash, extent, extras = director.frame(t)
             if board.look == "outline":
                 mood = dataclasses.replace(mood, outline=1.0)
+            elif board.look == "cinematic":  # outlines + rim light + soft glow + filmic grade
+                mood = dataclasses.replace(mood, outline=1.0, rim=0.32, glow=0.6)
             frame = renderer.render(cam, mood, draws, t, flash=flash, shadow_extent=extent, extras=extras)
             word, cursor = cap.active_word(timed, t, cursor)
             frame = labels.composite(frame, extras.get("labels", []), getattr(renderer, "last_vp", None), cam.eye)

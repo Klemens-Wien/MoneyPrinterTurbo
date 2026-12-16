@@ -1,0 +1,152 @@
+{
+  "title": "In This Town, You Only Get 100 Words A Day.",
+  "language": "en",
+  "description": "Run out of words and you can't speak until tomorrow. My best friend used all 100 before breakfast. Grandpa saved his for 40 years… 🤐",
+  "hashtags": [
+    "Shorts",
+    "inthistown",
+    "funny",
+    "story",
+    "wholesome",
+    "animation"
+  ],
+  "question": {
+    "text": "What would you say?",
+    "a": "Save my words",
+    "b": "Use them all today"
+  },
+  "voices": {
+    "narrator": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "pitch": "+0Hz",
+      "rate": 6,
+      "color": "#ffffff"
+    },
+    "max": {
+      "voice": "en-US-RogerNeural",
+      "pitch": "+0Hz",
+      "rate": 18,
+      "color": "#9dff8a"
+    },
+    "grandpa": {
+      "voice": "en-GB-ThomasNeural",
+      "pitch": "-6Hz",
+      "rate": -10,
+      "color": "#ffd84a"
+    }
+  },
+  "music_style": "hype",
+  "label_style": "speech",
+  "look": "cinematic",
+  "figure_size": 0.78,
+  "duration": [
+    50,
+    76
+  ],
+  "scenes": [
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "In this town, everybody gets one hundred words a day. Use them up, and you can't speak until tomorrow.",
+      "action": "crowd",
+      "shot": "aerial_orbit",
+      "counter": "100 WORDS"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "So nobody says hello. Nobody says um. Nobody says I'm fine. Too expensive.",
+      "action": "walk",
+      "shot": "side_track",
+      "counter": "100 WORDS"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "My best friend Max used all one hundred words before breakfast. Every single day.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "max",
+      "counter": "MAX: 0 WORDS"
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "Bro bro bro listen bro you won't believe what I dreamed bro there was a pizza and it was flying and-",
+      "action": "duo",
+      "shot": "closeup",
+      "partner": "max",
+      "speaker": "max",
+      "say": "BRO BRO BRO",
+      "counter": "MAX: 3 WORDS",
+      "boom": true
+    },
+    {
+      "setting": "city_avenue",
+      "mood": "day",
+      "narration": "And he was done. Seven fifteen A.M. Silence until tomorrow.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "max",
+      "counter": "MAX: 0 WORDS"
+    },
+    {
+      "setting": "city_home",
+      "mood": "day",
+      "narration": "My grandpa is the opposite. In forty years, he never said a single word. Everyone thought he couldn't talk.",
+      "action": "duo",
+      "shot": "medium",
+      "partner": "grandpa",
+      "counter": "GRANDPA: ?"
+    },
+    {
+      "setting": "city_home",
+      "mood": "day",
+      "narration": "He saved them. Every day. For forty years. That's one point four million words.",
+      "action": "duo",
+      "shot": "closeup",
+      "partner": "grandpa",
+      "counter": "1,460,000 WORDS"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Yesterday the whole town gathered to hear what he would finally say.",
+      "action": "crowd",
+      "shot": "medium",
+      "counter": "1,460,000 WORDS"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "He cleared his throat. Looked at grandma. And said:",
+      "action": "mayor_speech",
+      "shot": "closeup",
+      "reply": "1,460,000",
+      "npc_label": "-",
+      "counter": "1,460,000 WORDS",
+      "partner": "grandpa"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "Your cooking is terrible. I've wanted to say that for forty years.",
+      "action": "mayor_speech",
+      "shot": "medium",
+      "reply": "1,459,988",
+      "npc_label": "-",
+      "speaker": "grandpa",
+      "counter": "1,459,988 WORDS",
+      "boom": true,
+      "partner": "grandpa"
+    },
+    {
+      "setting": "city_plaza",
+      "mood": "day",
+      "narration": "If you could only say one sentence today, what would it be? Tell me.",
+      "action": "crowd",
+      "shot": "aerial_orbit",
+      "counter": "100 WORDS"
+    }
+  ]
+}

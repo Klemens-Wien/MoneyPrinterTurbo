@@ -223,6 +223,8 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
         members: list[Actor] = [Figure(hero, start, anim=action, path=LinePath(start, d, speed))]
         if action == "walk":
             buddy, size = (lib.figure("sister"), 0.72) if setting_name == "home" else (_npc(lib, rng), 1.0)
+            if scene is not None and scene.partner:
+                buddy, size = lib.figure(scene.partner), 1.0
             members.append(Figure(buddy, start + side * 1.7, anim="walk", phase=0.4, size=size,
                                   path=LinePath(start + side * 1.7, d, speed)))
         else:
@@ -271,6 +273,12 @@ def build_actor(action: str, setting_name: str, duration: float, yaw: float, moo
         partner = scene.partner if scene is not None else ""
         friend = Figure(lib.figure(partner) if partner else _npc(lib, rng), friend_pos, anim="talk", phase=1.1,
                         face_target=stage, size=0.74 if partner in ("sister", "doll") else 1.0)
+        if setting_name.startswith("city_"):  # side by side, both turned towards the street camera
+            from . import city as _cty
+            sz = 1.0 if stage[2] - _cty.CITY[2] < 0 else -1.0
+            h_cam = math.atan2((0.75 if math.sin(yaw) >= 0 else -0.75), sz)
+            hero_fig.face_target, hero_fig.heading = None, h_cam + 0.35
+            friend.face_target, friend.heading = None, h_cam - 0.35
         if scene is not None and scene.say:
             friend.label, friend.label_locked, friend.label_style = scene.say, True, "speech_hero"
         extras = [Figure(_npc(lib, rng), stage + np.array([math.sin(a), 0, math.cos(a)]) * 9, anim="walk",
@@ -1084,7 +1092,8 @@ def _city_scene(action, stage, duration, facing_cam, lib, rng, hero, scene):
     if action == "mayor_speech":  # the mayor on the plinth of the golden zero, the crowd below
         podium = monument + (stage - monument) * 0.6
         podium[1] = stage[1]
-        mayor = Figure(lib.figure("mayor"), podium, heading=facing_cam, anim="talk", label_locked=True,
+        speaker_parts = lib.figure(scene.partner) if scene is not None and scene.partner else lib.figure("mayor")
+        mayor = Figure(speaker_parts, podium, heading=facing_cam, anim="talk", label_locked=True,
                        label=number, label_style="danger")
         hero_fig = Figure(hero, at(facing_cam + 0.5, 5.5, podium), anim="idle", face_target=podium)
         members = [mayor, hero_fig] + crowd(16, podium, 4.0, 10.0, spread=1.2, anims=("idle", "cheer", "idle"),
@@ -1379,6 +1388,13 @@ class Director:
             fsize = float(getattr(storyboard, "figure_size", 1.0) or 1.0)
             if abs(fsize - 1.0) > 1e-3 and isinstance(actor, Group):
                 _scale_figures(actor, fsize)
+            if scene.no_blink and isinstance(actor, Group):  # people who stopped blinking
+                for m in actor.members:
+                    if isinstance(m, Figure) and m.parts:
+                        key = next(iter(m.parts.values()), "")
+                        name = key[4:].rsplit("_", 1)[0] if key.startswith("fig_") else ""
+                        if "all" in scene.no_blink and name != "hero" or name in scene.no_blink:
+                            m.blink = False
             if scene.sizes and isinstance(actor, Group):  # someone is tiny (or huge) in this scene
                 for m in actor.members:
                     if isinstance(m, Figure) and m.parts:
@@ -1446,6 +1462,13 @@ class Director:
                         out.append((t0 + m.t1, "swish" if m.end == "in" else "bounce"))
             if a in ("class_react", "gym_react"):
                 out.append((t0 + 0.05, "cheer"))
+            lead = members[0] if members else None  # footsteps of whoever we follow
+            if isinstance(lead, Figure) and lead.path is not None and lead.anim in ("walk", "run"):
+                step = 0.45 if lead.anim == "walk" else 0.29
+                k = 0.2
+                while k < d - 0.2:
+                    out.append((t0 + k, "step"))
+                    k += step
             if a in KRAMPUS_ACTIONS:
                 for k in range(int(d / 1.1)):
                     out.append((t0 + 0.2 + k * 1.1 + float(rng.uniform(-0.1, 0.1)), "bells"))
@@ -1660,6 +1683,10 @@ class Director:
                     k = col[0]
                     extras["point_light"] = (pos, (1.15 * k, 0.25 * k, 0.95 * k), rad * 1.1)
                     extras["point_light2"] = (extras["point_light2"][0], (0.15 * tv, 0.8 * tv, 1.25 * tv), 9.0)
+        if ps.scene.setting.startswith("city_") and ps.mood_to.sun_strength < 0.6:  # a streetlight overhead
+            f0 = ps.actor.focus(local)
+            extras["point_light"] = (f0 + np.array([0.6, 3.4, -0.4]), (1.25, 0.95, 0.6), 13.0)
+            extras["point_light2"] = (f0 + np.array([-6.0, 3.4, 0.0]), (0.55, 0.45, 0.3), 10.0)
         if school:  # ceiling lights: one warm-white light over the room
             if ps.scene.setting == "classroom":
                 extras["point_light"] = (school_mod.classroom((0.0, 3.0, 0.0)), (0.55, 0.52, 0.46), 12.0)
@@ -2101,7 +2128,7 @@ class Director:
                 return Camera(tuple(stage + f * (4.0 - 0.8 * e) + up * 0.2 + side * 0.8), tuple(stage + up * 0.3), 50)
             eye = stage + f * (11.0 - 2.0 * e) + side * (3.0 * math.sin(u * 2)) + up * 1.2
             return Camera(tuple(eye), tuple(mon + up * 6.0), 62)
-        man_parts = self.library.figure("mayor" if action == "mayor_speech" else "hat_man")
+        man_parts = self.library.figure((ps.scene.partner or "mayor") if action == "mayor_speech" else "hat_man")
         man = next((m for m in mem if isinstance(m, Figure) and m.parts == man_parts), None)
         if man is None:
             return None
