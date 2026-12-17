@@ -1558,6 +1558,7 @@ class Director:
                     keep.append(self.library.figure(name))
                 except Exception:
                     pass
+        stars = [m for m in ps.actor.members if isinstance(m, Figure) and any(m.parts == k for k in keep)]
         out = set()
         for i, m in enumerate(ps.actor.members):
             if not isinstance(m, Figure) or any(m.parts == k for k in keep) or m.label_locked or (i < 2 and ps.scene.action == "duo"):
@@ -1585,6 +1586,17 @@ class Director:
                         continue
                     x, y = float(v @ right) / along, float(v @ upv) / along
                     if abs(x) < th * 9 / 16 + 0.5 / along and abs(y) < th + 0.5 / along:
+                        hit = True
+                        break
+                for st in stars:  # standing right in front of the narrator (or the partner) in the picture
+                    h = np.asarray(st.focus(local), float) - eye
+                    ah = float(h @ view)
+                    q = np.asarray(m.focus(local), float) - eye
+                    aq = float(q @ view)
+                    if ah <= 0.5 or aq <= 0.05 or aq > ah - 0.4:
+                        continue
+                    dx = abs(float(q @ right) / aq - float(h @ right) / ah)
+                    if dx < 0.42 * m.size / aq + 0.3 * st.size / ah:
                         hit = True
                         break
                 if hit:
@@ -2173,7 +2185,7 @@ class Director:
             ang = 0.6 * u
             orbit = f * math.cos(ang) + side * math.sin(ang)
             return Camera(tuple(p + orbit * (14.0 + 6.0 * e) + up * (11.0 + 6.0 * e)), tuple(p + up * 0.5), 58)
-        if shot in ("side_track", "player_cam") and ps.scene.action != "duo":  # down the street
+        if shot in ("side_track", "player_cam") and ps.scene.action in ("walk", "run"):  # down the street, with them
             along = np.array([-1.0, 0.0, 0.0])  # the partner always stands on the +x side: never shoot through them
             return Camera(tuple(p + along * (9.0 - 1.5 * e) + f * 1.2 + up * 1.6), tuple(p - along * 6.0 - up * 0.4), 56)
         return Camera(tuple(p + f * (9.5 - 1.5 * e) + side * (2.0 * math.sin(u * 2.0)) + up * 1.4), tuple(p - up * 0.2), 56)
