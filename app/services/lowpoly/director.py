@@ -1865,7 +1865,7 @@ class Director:
                 mid = (hp + fp) / 2
                 return Camera(tuple(mid + np.array([0.4, 1.3, -5.2 + 0.6 * e])), tuple(mid - up * 0.2), 40)
             if a == "class_friend":  # long lens on the friend: the thought appears above his head
-                return Camera(tuple(fp + np.array([1.6, 1.2, -5.5 + 0.8 * e])), tuple(fp + up * 0.25), 20 - 2 * e)
+                return Camera(tuple(fp + np.array([1.6, 1.2, -5.5 + 0.8 * e])), tuple(fp + up * 0.15), 30 - 3 * e)
             # shock: slow push-in on the narrator's face, slightly from below the friend's side
             return Camera(tuple(hp + np.array([1.2, 0.5, -3.6 + 1.6 * e])), tuple(hp), 22 - 4 * e)
         if a in ("class_intro", "class_teacher", "class_newkid", "class_react", "class_legend"):
