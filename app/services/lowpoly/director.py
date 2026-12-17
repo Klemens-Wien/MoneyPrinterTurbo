@@ -1560,7 +1560,7 @@ class Director:
                     pass
         out = set()
         for i, m in enumerate(ps.actor.members):
-            if not isinstance(m, Figure) or any(m.parts == k for k in keep) or m.label_locked or i < 2:
+            if not isinstance(m, Figure) or any(m.parts == k for k in keep) or m.label_locked or (i < 2 and ps.scene.action == "duo"):
                 continue
             for k, c in enumerate(cams):
                 local = (ps.end - ps.start) * (0.02, 0.2, 0.4, 0.6, 0.8, 0.98)[k]
