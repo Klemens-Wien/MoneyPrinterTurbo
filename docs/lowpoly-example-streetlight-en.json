@@ -86,7 +86,8 @@
       "narration": "Then everything went black.",
       "action": "alone",
       "shot": "closeup",
-      "boom": true
+      "boom": true,
+      "variant": "dark"
     },
     {
       "setting": "city_avenue",
@@ -153,5 +154,6 @@
       "mood": "indoor_lr",
       "partner": "sister"
     }
-  ]
+  ],
+  "chat_name": "Max"
 }

@@ -1683,7 +1683,7 @@ class Director:
                     k = col[0]
                     extras["point_light"] = (pos, (1.15 * k, 0.25 * k, 0.95 * k), rad * 1.1)
                     extras["point_light2"] = (extras["point_light2"][0], (0.15 * tv, 0.8 * tv, 1.25 * tv), 9.0)
-        if ps.scene.setting.startswith("city_") and ps.mood_to.sun_strength < 0.6:  # a streetlight overhead
+        if ps.scene.setting.startswith("city_") and ps.mood_to.sun_strength < 0.6 and ps.scene.variant != "dark":
             f0 = ps.actor.focus(local)
             extras["point_light"] = (f0 + np.array([0.6, 3.4, -0.4]), (1.25, 0.95, 0.6), 13.0)
             extras["point_light2"] = (f0 + np.array([-6.0, 3.4, 0.0]), (0.55, 0.45, 0.3), 10.0)
