@@ -1534,6 +1534,65 @@ class Director:
     def storm_spans(self) -> list[tuple[float, float]]:
         return [(s.start, s.end) for s in self.scenes if s.mood_to.rain > 0]
 
+    def _blockers(self, ps: PlannedScene, t: float, cam) -> frozenset:
+        """Extras (passers-by, the crowd) that would stand big in front of the camera somewhere in this shot are
+        left out of the whole shot, so nobody's back or shoulder fills the frame and nobody pops in or out."""
+        if getattr(self, "_probing", None) is not None:
+            self._probing.append(cam)
+            return frozenset()
+        cache = self.__dict__.setdefault("_blocker_cache", {})
+        key = id(ps)
+        if key in cache:
+            return cache[key]
+        cams = []
+        self._probing = cams
+        try:
+            for f in (0.02, 0.2, 0.4, 0.6, 0.8, 0.98):
+                self.frame(ps.start + (ps.end - ps.start) * f)
+        finally:
+            self._probing = None
+        keep = [self.library.figure("hero")]
+        for name in (ps.scene.partner, ps.scene.parent, ps.scene.speaker):
+            if name and name != "narrator":
+                try:
+                    keep.append(self.library.figure(name))
+                except Exception:
+                    pass
+        out = set()
+        for i, m in enumerate(ps.actor.members):
+            if not isinstance(m, Figure) or any(m.parts == k for k in keep) or m.label_locked or i < 2:
+                continue
+            for k, c in enumerate(cams):
+                local = (ps.end - ps.start) * (0.02, 0.2, 0.4, 0.6, 0.8, 0.98)[k]
+                eye, tgt = np.asarray(c.eye, float), np.asarray(c.target, float)
+                view = tgt - eye
+                dist = float(np.linalg.norm(view))
+                if dist < 1e-3:
+                    continue
+                view /= dist
+                right = np.cross(view, [0.0, 1.0, 0.0])
+                if np.linalg.norm(right) < 1e-3:
+                    continue
+                right /= np.linalg.norm(right)
+                upv = np.cross(right, view)
+                th = math.tan(math.radians(c.fov) / 2)
+                hit = False
+                for hgt in (0.35, 0.9, 1.5):  # legs, chest, head
+                    q = np.asarray(m.focus(local), float) + np.array([0.0, (hgt - 1.6) * m.size, 0.0])
+                    v = q - eye
+                    along = float(v @ view)
+                    if along <= 0.05 or along > min(0.62 * dist, dist - 2.0):
+                        continue
+                    x, y = float(v @ right) / along, float(v @ upv) / along
+                    if abs(x) < th * 9 / 16 + 0.5 / along and abs(y) < th + 0.5 / along:
+                        hit = True
+                        break
+                if hit:
+                    out.add(i)
+                    break
+        cache[key] = frozenset(out)
+        return cache[key]
+
     def scene_at(self, t: float) -> PlannedScene:
         while self._cursor + 1 < len(self.scenes) and self.scenes[self._cursor + 1].start <= t:
             self._cursor += 1
@@ -1625,7 +1684,12 @@ class Director:
             jitter = np.array([math.sin(t * 91.0), math.sin(t * 77.0 + 1.0), math.sin(t * 63.0 + 2.0)]) * amp
             cam.eye = tuple(np.asarray(cam.eye) + jitter)
             cam.target = tuple(np.asarray(cam.target) + jitter * 0.6)
-        draws = self.static_draws(t) + ps.actor.draws(local)
+        hidden = self._blockers(ps, t, cam) if isinstance(ps.actor, Group) else ()
+        if hidden:
+            draws = self.static_draws(t) + [d for i, m in enumerate(ps.actor.members) if i not in hidden
+                                            for d in m.draws(local)]
+        else:
+            draws = self.static_draws(t) + ps.actor.draws(local)
         if shot == "pov":  # we are looking through someone's eyes: hide their body
             hide = f"fig_{ps.scene.pov_of}_" if ps.scene.pov_of else "fig_hero_"
             draws = [d for d in draws if not d.key.startswith(hide)]
@@ -2091,6 +2155,16 @@ class Director:
             f /= np.linalg.norm(f)
         side = np.array([f[2], 0.0, -f[0]])
         up = np.array([0.0, 1.0, 0.0])
+        if ps.scene.action == "duo" and isinstance(ps.actor, Group):  # frame the pair, not just the narrator
+            two = [m for m in ps.actor.members if isinstance(m, Figure)][:2]
+            if len(two) == 2:
+                a, b = two[0].focus(local), two[1].focus(local)
+                if shot in ("closeup", "dolly_in"):  # close on the partner: the one the story is about
+                    q = b if ps.scene.partner else a
+                    return Camera(tuple(q + f * (4.6 - 0.5 * e) - side * 0.6 + up * 0.2), tuple(q + up * 0.05), 40)
+                p = (a + b) * 0.5
+                return Camera(tuple(p + f * (8.0 - 1.2 * e) + side * (0.8 * math.sin(u * 2.0)) + up * 1.2),
+                              tuple(p - up * 0.25), 52)
         if shot in ("closeup", "dolly_in"):
             return Camera(tuple(p + f * (5.0 - 0.6 * e) + side * 0.5 + up * 0.25), tuple(p + up * 0.05), 42)
         if shot in ("low_angle", "crane_up"):
@@ -2145,7 +2219,8 @@ class Director:
         if shot in ("low_angle", "crane_up"):
             return Camera(tuple(m + f * 6.5 + side * 1.5 - up * 1.0), tuple(m + up * 0.9), 58)
         dist = 13.0 if action in ("zero_panic", "hat_trial") else 9.0
-        return Camera(tuple(m + f * (dist - 1.5 * e) + side * (2.5 + 1.5 * math.sin(u * 2)) + up * 1.8),
+        sgn = -1.0 if action == "mayor_speech" else 1.0  # the narrator listens on the +side: stay clear of him
+        return Camera(tuple(m + f * (dist - 1.5 * e) + side * sgn * (2.5 + 1.5 * math.sin(u * 2)) + up * 1.8),
                       tuple(m - up * 0.5), 56)
 
     @staticmethod
